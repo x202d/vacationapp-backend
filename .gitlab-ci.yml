@@ -26,8 +26,6 @@ cache:
     - composer install --no-interaction --prefer-dist --no-progress
     - cp .env .env.local
     - php bin/console cache:clear --env=test
-    - php bin/console doctrine:database:create --if-not-exists --env=test
-    - php bin/console doctrine:schema:update --force --env=test
 
 composer_validation:
   <<: *default_php
@@ -41,6 +39,9 @@ phpunit_tests:
   services:
     - mysql:8.0
   script:
+    - until mysqladmin ping -h mysql -uroot -proot --silent; do sleep 2; done
+    - php bin/console doctrine:database:create --if-not-exists --env=test
+    - php bin/console doctrine:schema:update --force --env=test
     - php bin/phpunit --coverage-text --coverage-clover coverage.xml
   artifacts:
     when: always
@@ -63,6 +64,9 @@ symfony_checks:
   services:
     - mysql:8.0
   script:
+    - until mysqladmin ping -h mysql -uroot -proot --silent; do sleep 2; done
+    - php bin/console doctrine:database:create --if-not-exists --env=test
+    - php bin/console doctrine:schema:update --force --env=test
     - php -l src/Controller/BaseApiController.php
     - php -l src/Controller/CategoryController.php
     - php -l src/Controller/ItemController.php
