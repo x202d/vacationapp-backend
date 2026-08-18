@@ -54,7 +54,7 @@ phpunit_tests:
   <<: *default_php
   stage: test
   services:
-    - name: mysql:8.0
+    - name: mysql:5.7
       alias: mysql
       variables:
         MYSQL_DATABASE: vacation_app_test
@@ -86,7 +86,7 @@ symfony_checks:
   <<: *default_php
   stage: quality
   services:
-    - name: mysql:8.0
+    - name: mysql:5.7
       alias: mysql
       variables:
         MYSQL_DATABASE: vacation_app_test
