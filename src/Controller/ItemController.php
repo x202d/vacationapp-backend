@@ -7,6 +7,7 @@ use App\Entity\Item;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 
 #[Route('/api/items', name: 'item_')]
 final class ItemController extends BaseApiController
@@ -14,83 +15,35 @@ final class ItemController extends BaseApiController
     #[Route('', name: 'index', methods: ['GET'])]
     public function index(): JsonResponse
     {
-        $items = $this->entityManager->getRepository(Item::class)->findAll();
-
-        return $this->json(array_map(static fn (Item $item) => [
-            'id' => $item->getId(),
-            'name' => $item->getName(),
-            'description' => $item->getDescription(),
-            'amount' => $item->getAmount(),
-            'category' => $item->getCategory()?->getId(),
-            'createdAt' => $item->getCreatedAt()->format(DATE_ATOM),
-            'updatedAt' => $item->getUpdatedAt()?->format(DATE_ATOM),
-        ], $items));
+        return $this->jsonResponse(
+            $this->entityManager->getRepository(Item::class)->findAll(), ['list']
+        );
     }
 
     #[Route('/{id}', name: 'show', methods: ['GET'])]
-    public function show(int $id): JsonResponse
+    public function show(Item $item): JsonResponse
     {
-        $item = $this->entityManager->getRepository(Item::class)->find($id);
-
-        if (!$item) {
-            return $this->json(['error' => 'Item not found'], 404);
-        }
-
-        return $this->json([
-            'id' => $item->getId(),
-            'name' => $item->getName(),
-            'description' => $item->getDescription(),
-            'amount' => $item->getAmount(),
-            'category' => $item->getCategory()?->getId(),
-            'createdAt' => $item->getCreatedAt()->format(DATE_ATOM),
-            'updatedAt' => $item->getUpdatedAt()?->format(DATE_ATOM),
-        ]);
+        return $this->jsonResponse($item, ['list', 'details']);
     }
 
     #[Route('', name: 'create', methods: ['POST'])]
     public function create(Request $request): JsonResponse
     {
-        $data = $this->serializer->deserialize($request->getContent(), 'array', 'json');
-        $name = trim((string) ($data['name'] ?? ''));
-        $amount = (string) ($data['amount'] ?? '0');
-        $categoryId = (int) ($data['categoryId'] ?? $data['category_id'] ?? 0);
-
-        if ($categoryId <= 0) {
-            return $this->json(['error' => 'Category is required'], 400);
+        try {
+            $item = $this->deserializeRequest(Item::class, $request);
+        } catch (BadRequestHttpException $exception) {
+            return $this->json(['error' => $exception->getMessage()], 400);
         }
-
-        $category = $this->entityManager->getRepository(Category::class)->find($categoryId);
-
-        if (!$category) {
-            return $this->json(['error' => 'Category not found'], 404);
-        }
-
-        $item = new Item($name, $amount, $category, $data['description'] ?? null);
-        $this->validateEntity($item);
 
         $this->entityManager->persist($item);
         $this->entityManager->flush();
 
-        return $this->json([
-            'id' => $item->getId(),
-            'name' => $item->getName(),
-            'description' => $item->getDescription(),
-            'amount' => $item->getAmount(),
-            'category' => $item->getCategory()?->getId(),
-            'createdAt' => $item->getCreatedAt()->format(DATE_ATOM),
-            'updatedAt' => $item->getUpdatedAt()?->format(DATE_ATOM),
-        ], 201);
+        return $this->show($item);
     }
 
     #[Route('/{id}', name: 'update', methods: ['PUT', 'PATCH'])]
-    public function update(Request $request, int $id): JsonResponse
+    public function update(Request $request, Item $item): JsonResponse
     {
-        $item = $this->entityManager->getRepository(Item::class)->find($id);
-
-        if (!$item) {
-            return $this->json(['error' => 'Item not found'], 404);
-        }
-
         $data = $this->serializer->deserialize($request->getContent(), 'array', 'json');
 
         if (array_key_exists('name', $data)) {
@@ -124,26 +77,12 @@ final class ItemController extends BaseApiController
         $this->validateEntity($item);
         $this->entityManager->flush();
 
-        return $this->json([
-            'id' => $item->getId(),
-            'name' => $item->getName(),
-            'description' => $item->getDescription(),
-            'amount' => $item->getAmount(),
-            'category' => $item->getCategory()?->getId(),
-            'createdAt' => $item->getCreatedAt()->format(DATE_ATOM),
-            'updatedAt' => $item->getUpdatedAt()?->format(DATE_ATOM),
-        ]);
+        return $this->show($item);
     }
 
     #[Route('/{id}', name: 'delete', methods: ['DELETE'])]
-    public function delete(int $id): JsonResponse
+    public function delete(Item $item): JsonResponse
     {
-        $item = $this->entityManager->getRepository(Item::class)->find($id);
-
-        if (!$item) {
-            return $this->json(['error' => 'Item not found'], 404);
-        }
-
         $this->entityManager->remove($item);
         $this->entityManager->flush();
 
