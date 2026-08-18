@@ -4,19 +4,13 @@ namespace App\Controller;
 
 use App\Entity\Category;
 use App\Entity\Item;
-use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Annotation\Route;
 
 #[Route('/api/items', name: 'item_')]
-final class ItemController extends AbstractController
+final class ItemController extends BaseApiController
 {
-    public function __construct(private readonly EntityManagerInterface $entityManager)
-    {
-    }
-
     #[Route('', name: 'index', methods: ['GET'])]
     public function index(): JsonResponse
     {

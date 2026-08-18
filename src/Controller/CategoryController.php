@@ -3,51 +3,25 @@
 namespace App\Controller;
 
 use App\Entity\Category;
-use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Annotation\Route;
 
 #[Route('/api/categories', name: 'category_')]
-final class CategoryController extends AbstractController
+final class CategoryController extends BaseApiController
 {
-    public function __construct(private readonly EntityManagerInterface $entityManager)
-    {
-    }
-
     #[Route('', name: 'index', methods: ['GET'])]
     public function index(): JsonResponse
     {
-        $categories = $this->entityManager->getRepository(Category::class)->findAll();
-
-        return $this->json(array_map(static fn (Category $category) => [
-            'id' => $category->getId(),
-            'name' => $category->getName(),
-            'description' => $category->getDescription(),
-            'createdAt' => $category->getCreatedAt()->format(DATE_ATOM),
-            'updatedAt' => $category->getUpdatedAt()?->format(DATE_ATOM),
-        ], $categories));
+        return $this->jsonResponse(
+            $this->entityManager->getRepository(Category::class)->findAll(), ['list']
+        );
     }
 
     #[Route('/{id}', name: 'show', methods: ['GET'])]
     public function show(Category $category): JsonResponse
     {
-        return $this->json([
-            'id' => $category->getId(),
-            'name' => $category->getName(),
-            'description' => $category->getDescription(),
-            'createdAt' => $category->getCreatedAt()->format(DATE_ATOM),
-            'updatedAt' => $category->getUpdatedAt()?->format(DATE_ATOM),
-            'items' => array_map(static fn ($item) => [
-                'id' => $item->getId(),
-                'name' => $item->getName(),
-                'description' => $item->getDescription(),
-                'amount' => $item->getAmount(),
-                'createdAt' => $item->getCreatedAt()->format(DATE_ATOM),
-                'updatedAt' => $item->getUpdatedAt()?->format(DATE_ATOM),
-            ], $category->getItems()->toArray()),
-        ]);
+        return $this->jsonResponse($category, ['list', 'details']);
     }
 
     #[Route('', name: 'create', methods: ['POST'])]
