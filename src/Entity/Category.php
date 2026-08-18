@@ -2,6 +2,8 @@
 
 namespace App\Entity;
 
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity]
@@ -22,11 +24,19 @@ class Category
     #[ORM\Column(type: 'datetime_immutable')]
     private \DateTimeImmutable $createdAt;
 
+    #[ORM\Column(type: 'datetime_immutable', nullable: true)]
+    private ?\DateTimeImmutable $updatedAt = null;
+
+    #[ORM\OneToMany(mappedBy: 'category', targetEntity: Item::class, cascade: ['persist', 'remove'])]
+    private Collection $items;
+
     public function __construct(string $name, ?string $description = null)
     {
         $this->name = $name;
         $this->description = $description;
         $this->createdAt = new \DateTimeImmutable();
+        $this->updatedAt = new \DateTimeImmutable();
+        $this->items = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -42,6 +52,7 @@ class Category
     public function setName(string $name): self
     {
         $this->name = $name;
+        $this->updatedAt = new \DateTimeImmutable();
 
         return $this;
     }
@@ -54,6 +65,7 @@ class Category
     public function setDescription(?string $description): self
     {
         $this->description = $description;
+        $this->updatedAt = new \DateTimeImmutable();
 
         return $this;
     }
@@ -61,5 +73,34 @@ class Category
     public function getCreatedAt(): \DateTimeImmutable
     {
         return $this->createdAt;
+    }
+
+    public function getUpdatedAt(): ?\DateTimeImmutable
+    {
+        return $this->updatedAt;
+    }
+
+    public function getItems(): Collection
+    {
+        return $this->items;
+    }
+
+    public function addItem(Item $item): self
+    {
+        if (!$this->items->contains($item)) {
+            $this->items[] = $item;
+            $item->setCategory($this);
+        }
+
+        return $this;
+    }
+
+    public function removeItem(Item $item): self
+    {
+        if ($this->items->removeElement($item)) {
+            $item->setCategory(null);
+        }
+
+        return $this;
     }
 }
