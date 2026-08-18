@@ -63,23 +63,12 @@ final class CategoryController extends BaseApiController
 
         $this->entityManager->flush();
 
-        return $this->json([
-            'id' => $category->getId(),
-            'name' => $category->getName(),
-            'description' => $category->getDescription(),
-            'createdAt' => $category->getCreatedAt()->format(DATE_ATOM),
-            'updatedAt' => $category->getUpdatedAt()?->format(DATE_ATOM),
-        ]);
+        return $this->show($category);
     }
 
     #[Route('/{id}', name: 'delete', methods: ['DELETE'])]
-    public function delete(int $id): JsonResponse
+    public function delete(Category $category): JsonResponse
     {
-        $category = $this->entityManager->getRepository(Category::class)->find($id);
-
-        if (!$category) {
-            return $this->json(['error' => 'Category not found'], 404);
-        }
 
         $this->entityManager->remove($category);
         $this->entityManager->flush();
