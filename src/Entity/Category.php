@@ -41,6 +41,9 @@ class Category
     #[Groups(['list'])]
     private ?DateTimeImmutable $updatedAt = null;
 
+    /**
+     * @var Collection<int, Item>
+     */
     #[ORM\OneToMany(mappedBy: 'category', targetEntity: Item::class, cascade: ['persist', 'remove'])]
     #[Groups(['details'])]
     private Collection $items;
@@ -95,6 +98,9 @@ class Category
         return $this->updatedAt;
     }
 
+    /**
+     * @return Collection<int, Item>
+     */
     public function getItems(): Collection
     {
         return $this->items;
@@ -112,9 +118,7 @@ class Category
 
     public function removeItem(Item $item): self
     {
-        if ($this->items->removeElement($item)) {
-            $item->setCategory(null);
-        }
+        $this->items->removeElement($item);
 
         return $this;
     }

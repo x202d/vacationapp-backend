@@ -1,0 +1,72 @@
+stages:
+  - build
+  - test
+  - quality
+
+variables:
+  APP_ENV: test
+  DATABASE_URL: mysql://root:root@mysql:3306/vacation_app_test?serverVersion=8.0.32&charset=utf8mb4
+  MYSQL_DATABASE: vacation_app_test
+  MYSQL_USER: app
+  MYSQL_PASSWORD: app
+  MYSQL_ROOT_PASSWORD: root
+
+cache:
+  paths:
+    - vendor/
+    - ~/.composer/cache/
+
+.default_php: &default_php
+  image: php:8.2-cli
+  before_script:
+    - apt-get update -qq
+    - apt-get install -y -qq git unzip libzip-dev default-mysql-client
+    - docker-php-ext-install pdo_mysql zip
+    - curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
+    - composer install --no-interaction --prefer-dist --no-progress
+    - cp .env .env.local
+    - php bin/console cache:clear --env=test
+    - php bin/console doctrine:database:create --if-not-exists --env=test
+    - php bin/console doctrine:schema:update --force --env=test
+
+composer_validation:
+  <<: *default_php
+  stage: build
+  script:
+    - composer validate --no-check-publish
+
+phpunit_tests:
+  <<: *default_php
+  stage: test
+  services:
+    - mysql:8.0
+  script:
+    - php bin/phpunit --coverage-text --coverage-clover coverage.xml
+
+phpstan_analysis:
+  <<: *default_php
+  stage: quality
+  script:
+    - php vendor/bin/phpstan analyse -c phpstan.dist.neon --no-progress
+
+symfony_checks:
+  <<: *default_php
+  stage: quality
+  services:
+    - mysql:8.0
+  script:
+    - php -l src/Controller/BaseApiController.php
+    - php -l src/Controller/CategoryController.php
+    - php -l src/Controller/ItemController.php
+    - php -l src/Entity/Category.php
+    - php -l src/Entity/Item.php
+    - php bin/console lint:container --env=test
+    - php bin/console doctrine:schema:validate --env=test
+    - php bin/console app:seed-demo-data --env=test
+
+artifacts:
+  when: always
+  paths:
+    - coverage.xml
+  reports:
+    cobertura: coverage.xml
