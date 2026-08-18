@@ -50,14 +50,10 @@ final class ItemController extends BaseApiController
     #[Route('', name: 'create', methods: ['POST'])]
     public function create(Request $request): JsonResponse
     {
-        $data = json_decode($request->getContent(), true) ?? [];
+        $data = $this->serializer->deserialize($request->getContent(), 'array', 'json');
         $name = trim((string) ($data['name'] ?? ''));
         $amount = (string) ($data['amount'] ?? '0');
         $categoryId = (int) ($data['categoryId'] ?? $data['category_id'] ?? 0);
-
-        if ($name === '') {
-            return $this->json(['error' => 'Item name is required'], 400);
-        }
 
         if ($categoryId <= 0) {
             return $this->json(['error' => 'Category is required'], 400);
@@ -70,6 +66,7 @@ final class ItemController extends BaseApiController
         }
 
         $item = new Item($name, $amount, $category, $data['description'] ?? null);
+        $this->validateEntity($item);
 
         $this->entityManager->persist($item);
         $this->entityManager->flush();
@@ -94,7 +91,7 @@ final class ItemController extends BaseApiController
             return $this->json(['error' => 'Item not found'], 404);
         }
 
-        $data = json_decode($request->getContent(), true) ?? [];
+        $data = $this->serializer->deserialize($request->getContent(), 'array', 'json');
 
         if (array_key_exists('name', $data)) {
             $item->setName(trim((string) $data['name']));
@@ -124,6 +121,7 @@ final class ItemController extends BaseApiController
             $item->setCategory($category);
         }
 
+        $this->validateEntity($item);
         $this->entityManager->flush();
 
         return $this->json([
