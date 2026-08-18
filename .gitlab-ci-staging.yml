@@ -1,12 +1,12 @@
 stages:
-  - build_image
+  - build
 
 variables:
   DOCKER_TLS_CERTDIR: "/certs"
   DOCKER_DRIVER: overlay2
 
 build_staging_image:
-  stage: build_image
+  stage: build
   image: docker:24.0
   services:
     - docker:24.0-dind
