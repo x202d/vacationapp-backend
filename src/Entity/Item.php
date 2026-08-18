@@ -4,6 +4,7 @@ namespace App\Entity;
 
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity]
 #[ORM\Table(name: 'items')]
@@ -17,14 +18,19 @@ class Item
 
     #[ORM\Column(type: 'string', length: 120)]
     #[Groups(['list'])]
+    #[Assert\NotBlank(message: 'Item name cannot be blank.')]
+    #[Assert\Length(min: 2, max: 120, minMessage: 'Item name must be at least {{ limit }} characters long.', maxMessage: 'Item name cannot be longer than {{ limit }} characters.')]
     private string $name;
 
     #[ORM\Column(type: 'text', nullable: true)]
     #[Groups(['list'])]
+    #[Assert\Length(max: 1000, maxMessage: 'Item description cannot be longer than {{ limit }} characters.')]
     private ?string $description = null;
 
     #[ORM\Column(type: 'decimal', precision: 10, scale: 2)]
     #[Groups(['list'])]
+    #[Assert\NotBlank(message: 'Item amount cannot be blank.')]
+    #[Assert\Regex(pattern: '/^\d+(\.\d{1,2})?$/', message: 'Item amount must be a valid decimal value.')] 
     private string $amount;
 
     #[ORM\Column(type: 'datetime_immutable')]
@@ -37,6 +43,7 @@ class Item
 
     #[ORM\ManyToOne(targetEntity: Category::class, inversedBy: 'items')]
     #[ORM\JoinColumn(nullable: false)]
+    #[Assert\NotNull(message: 'Item must belong to a category.')]
     private ?Category $category = null;
 
     public function __construct(string $name, string $amount, Category $category, ?string $description = null)
