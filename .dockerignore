@@ -1,0 +1,10 @@
+.git
+.gitignore
+.gitlab-ci.yml
+.env
+.env.*
+node_modules
+vendor
+var/cache/*
+var/log/*
+var/sessions/*
