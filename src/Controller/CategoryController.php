@@ -31,14 +31,8 @@ final class CategoryController extends AbstractController
     }
 
     #[Route('/{id}', name: 'show', methods: ['GET'])]
-    public function show(int $id): JsonResponse
+    public function show(Category $category): JsonResponse
     {
-        $category = $this->entityManager->getRepository(Category::class)->find($id);
-
-        if (!$category) {
-            return $this->json(['error' => 'Category not found'], 404);
-        }
-
         return $this->json([
             'id' => $category->getId(),
             'name' => $category->getName(),
@@ -81,14 +75,8 @@ final class CategoryController extends AbstractController
     }
 
     #[Route('/{id}', name: 'update', methods: ['PUT', 'PATCH'])]
-    public function update(Request $request, int $id): JsonResponse
+    public function update(Request $request, Category $category): JsonResponse
     {
-        $category = $this->entityManager->getRepository(Category::class)->find($id);
-
-        if (!$category) {
-            return $this->json(['error' => 'Category not found'], 404);
-        }
-
         $data = json_decode($request->getContent(), true) ?? [];
 
         if (array_key_exists('name', $data)) {
