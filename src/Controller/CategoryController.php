@@ -39,13 +39,7 @@ final class CategoryController extends BaseApiController
         $this->entityManager->persist($category);
         $this->entityManager->flush();
 
-        return $this->json([
-            'id' => $category->getId(),
-            'name' => $category->getName(),
-            'description' => $category->getDescription(),
-            'createdAt' => $category->getCreatedAt()->format(DATE_ATOM),
-            'updatedAt' => $category->getUpdatedAt()?->format(DATE_ATOM),
-        ], 201);
+        return $this->show($category);
     }
 
     #[Route('/{id}', name: 'update', methods: ['PUT', 'PATCH'])]
