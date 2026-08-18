@@ -26,6 +26,7 @@ final class CategoryController extends AbstractController
             'name' => $category->getName(),
             'description' => $category->getDescription(),
             'createdAt' => $category->getCreatedAt()->format(DATE_ATOM),
+            'updatedAt' => $category->getUpdatedAt()?->format(DATE_ATOM),
         ], $categories));
     }
 
@@ -43,6 +44,15 @@ final class CategoryController extends AbstractController
             'name' => $category->getName(),
             'description' => $category->getDescription(),
             'createdAt' => $category->getCreatedAt()->format(DATE_ATOM),
+            'updatedAt' => $category->getUpdatedAt()?->format(DATE_ATOM),
+            'items' => array_map(static fn ($item) => [
+                'id' => $item->getId(),
+                'name' => $item->getName(),
+                'description' => $item->getDescription(),
+                'amount' => $item->getAmount(),
+                'createdAt' => $item->getCreatedAt()->format(DATE_ATOM),
+                'updatedAt' => $item->getUpdatedAt()?->format(DATE_ATOM),
+            ], $category->getItems()->toArray()),
         ]);
     }
 
@@ -66,6 +76,7 @@ final class CategoryController extends AbstractController
             'name' => $category->getName(),
             'description' => $category->getDescription(),
             'createdAt' => $category->getCreatedAt()->format(DATE_ATOM),
+            'updatedAt' => $category->getUpdatedAt()?->format(DATE_ATOM),
         ], 201);
     }
 
@@ -95,6 +106,7 @@ final class CategoryController extends AbstractController
             'name' => $category->getName(),
             'description' => $category->getDescription(),
             'createdAt' => $category->getCreatedAt()->format(DATE_ATOM),
+            'updatedAt' => $category->getUpdatedAt()?->format(DATE_ATOM),
         ]);
     }
 
