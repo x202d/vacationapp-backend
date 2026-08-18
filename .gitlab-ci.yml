@@ -5,7 +5,7 @@ stages:
 
 variables:
   APP_ENV: test
-  DATABASE_URL: mysql://root:root@mysql:3306/vacation_app_test?serverVersion=8.0.32&charset=utf8mb4
+  DATABASE_URL: mysql://app:app@mysql:3306/vacation_app_test?serverVersion=8.0.32&charset=utf8mb4
   MYSQL_DATABASE: vacation_app_test
   MYSQL_USER: app
   MYSQL_PASSWORD: app
@@ -42,12 +42,18 @@ phpunit_tests:
     - mysql:8.0
   script:
     - php bin/phpunit --coverage-text --coverage-clover coverage.xml
+  artifacts:
+    when: always
+    paths:
+      - coverage.xml
+    reports:
+      cobertura: coverage.xml
 
 phpstan_analysis:
   <<: *default_php
   stage: quality
   script:
-    - php vendor/bin/phpstan analyse -c phpstan.dist.neon --no-progress
+    - php -d memory_limit=1G vendor/bin/phpstan analyse -c phpstan.dist.neon --no-progress --memory-limit=1G
 
 symfony_checks:
   <<: *default_php
@@ -64,9 +70,3 @@ symfony_checks:
     - php bin/console doctrine:schema:validate --env=test
     - php bin/console app:seed-demo-data --env=test
 
-artifacts:
-  when: always
-  paths:
-    - coverage.xml
-  reports:
-    cobertura: coverage.xml
