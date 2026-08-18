@@ -31,14 +31,18 @@ cache:
     - php bin/console cache:clear --env=test
 
 .wait_for_mysql: &wait_for_mysql |
-  for i in $(seq 1 60); do
-    mysqladmin ping -h mysql -uroot -proot --silent >/dev/null 2>&1 && break
+  echo 'Waiting for MySQL to become ready...'
+  for i in $(seq 1 120); do
+    if MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysqladmin ping -h mysql -uroot --silent >/dev/null 2>&1; then
+      echo 'MySQL is ready.'
+      break
+    fi
     sleep 2
   done
-  mysqladmin ping -h mysql -uroot -proot --silent >/dev/null 2>&1 || {
+  if ! MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysqladmin ping -h mysql -uroot --silent >/dev/null 2>&1; then
     echo 'MySQL did not become ready in time';
     exit 1;
-  }
+  fi
 
 composer_validation:
   <<: *default_php
