@@ -19,7 +19,10 @@ abstract class BaseApiController extends AbstractController
     ) {
     }
 
-    protected function jsonResponse($data, array $groups = [], int $status = 200): JsonResponse
+    /**
+     * @param list<string> $groups
+     */
+    protected function jsonResponse(mixed $data, array $groups = [], int $status = 200): JsonResponse
     {
         return new JsonResponse($this->serializer->serialize($data, 'json', ['groups' => $groups]), $status, [], true);
     }

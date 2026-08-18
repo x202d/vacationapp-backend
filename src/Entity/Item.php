@@ -44,7 +44,7 @@ class Item
     #[ORM\ManyToOne(targetEntity: Category::class, inversedBy: 'items')]
     #[ORM\JoinColumn(nullable: false)]
     #[Assert\NotNull(message: 'Item must belong to a category.')]
-    private ?Category $category = null;
+    private Category $category;
 
     public function __construct(string $name, string $amount, Category $category, ?string $description = null)
     {
@@ -109,12 +109,12 @@ class Item
         return $this->updatedAt;
     }
 
-    public function getCategory(): ?Category
+    public function getCategory(): Category
     {
         return $this->category;
     }
 
-    public function setCategory(?Category $category): self
+    public function setCategory(Category $category): self
     {
         $this->category = $category;
         $this->updatedAt = new \DateTimeImmutable();
