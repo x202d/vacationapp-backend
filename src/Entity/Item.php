@@ -30,7 +30,7 @@ class Item
     #[ORM\Column(type: 'decimal', precision: 10, scale: 2)]
     #[Groups(['list'])]
     #[Assert\NotBlank(message: 'Item amount cannot be blank.')]
-    #[Assert\Regex(pattern: '/^\d+(\.\d{1,2})?$/', message: 'Item amount must be a valid decimal value.')] 
+    #[Assert\Regex(pattern: '/^\d+(\.\d{1,2})?$/', message: 'Item amount must be a valid decimal value.')]
     private string $amount;
 
     #[ORM\Column(type: 'datetime_immutable')]
@@ -46,6 +46,10 @@ class Item
     #[Assert\NotNull(message: 'Item must belong to a category.')]
     private Category $category;
 
+    #[ORM\Column(type: 'boolean')]
+    #[Groups(['list'])]
+    private bool $checked = false;
+
     public function __construct(string $name, string $amount, Category $category, ?string $description = null)
     {
         $this->name = $name;
@@ -53,6 +57,7 @@ class Item
         $this->amount = $amount;
         $this->category = $category;
         $this->createdAt = new \DateTimeImmutable();
+        $this->checked = false;
     }
 
     public function getId(): ?int
@@ -118,6 +123,18 @@ class Item
     {
         $this->category = $category;
         $this->updatedAt = new \DateTimeImmutable();
+
+        return $this;
+    }
+
+    public function isChecked(): bool
+    {
+        return $this->checked;
+    }
+
+    public function setChecked(bool $checked): self
+    {
+        $this->checked = $checked;
 
         return $this;
     }
