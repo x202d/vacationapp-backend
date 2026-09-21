@@ -4,10 +4,14 @@ namespace App\Controller;
 
 use App\Entity\Category;
 use App\Entity\Item;
+use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\EntityRepository;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
+use Symfony\Component\Serializer\SerializerInterface;
+use Symfony\Component\Validator\Validator\ValidatorInterface;
 
 #[Route('/api/items', name: 'item_')]
 final class ItemController extends BaseApiController
@@ -34,6 +38,16 @@ final class ItemController extends BaseApiController
         } catch (BadRequestHttpException $exception) {
             return $this->json(['error' => $exception->getMessage()], 400);
         }
+
+        $category = $this->entityManager->getRepository(Category::class)->findOneBy(['id' => $item->getCategory()->getId()]);
+
+        if ($category === null) {
+            return $this->json([
+                'error' => 'Category not found.',
+                'id' => $item->getCategory()->getId(),
+            ], 400);
+        }
+        $item->setCategory($category);
 
         $this->entityManager->persist($item);
         $this->entityManager->flush();
