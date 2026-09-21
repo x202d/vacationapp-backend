@@ -27,9 +27,14 @@ abstract class BaseApiController extends AbstractController
         return new JsonResponse($this->serializer->serialize($data, 'json', ['groups' => $groups]), $status, [], true);
     }
 
-    protected function deserializeRequest(string $class, Request $request): object
+    protected function deserializeRequest(string $class, Request $request, array $context = []): object
     {
-        $data = $this->serializer->deserialize($request->getContent(), $class, 'json');
+        $data = $this->serializer->deserialize(
+            $request->getContent(),
+            $class,
+            'json',
+            $context
+        );
         $this->validateEntity($data);
 
         return $data;
