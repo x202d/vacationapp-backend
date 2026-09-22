@@ -5,6 +5,8 @@ namespace App\Entity\templates;
 use DateTimeImmutable;
 use Symfony\Component\Uid\Uuid;
 use Doctrine\ORM\Mapping as ORM;
+use Doctrine\Common\Collections\Collection;
+use Doctrine\Common\Collections\ArrayCollection;
 use Symfony\Component\Serializer\Attribute\Groups;
 
 #[ORM\Entity]
@@ -16,16 +18,13 @@ class TemplateItem
     #[Groups('list')]
     private ?Uuid $id = null;
 
-    #[ORM\ManyToOne(
+    #[ORM\ManyToMany(
         targetEntity: TemplateCategory::class,
-        inversedBy: 'items',
+        mappedBy: 'items',
     )]
-    #[ORM\JoinColumn(
-        name: 'category_id',
-        referencedColumnName: 'id',
-        nullable: true,
-    )]
-    private TemplateCategory $category;
+    #[Groups(['details'])]
+    /** @var Collection<int, TemplateCategory>|ArrayCollection<int, TemplateCategory> $categories */
+    private Collection $categories;
 
     #[ORM\Column(name: 'item_type', type: 'string', length: 40)]
     #[Groups('list')]
@@ -55,6 +54,11 @@ class TemplateItem
     #[Groups('list')]
     private ?DateTimeImmutable $updatedAt = null;
 
+    public function __construct()
+    {
+        $this->categories = new ArrayCollection();
+    }
+
     #[ORM\PrePersist]
     public function prePersist(): void
     {
@@ -73,14 +77,34 @@ class TemplateItem
         return $this->id;
     }
 
-    public function getCategory(): TemplateCategory
+    /**
+     * @return Collection<int, TemplateCategory>
+     */
+    public function getCategories(): Collection
     {
-        return $this->category;
+        return $this->categories;
     }
 
-    public function setCategory(TemplateCategory $category): self
+    public function addCategory(TemplateCategory $category): self
     {
-        $this->category = $category;
+        if (!$this->categories->contains($category)) {
+            $this->categories->add($category);
+
+            if (!$category->getItems()->contains($this)) {
+                $category->addItem($this);
+            }
+        }
+
+        return $this;
+    }
+
+    public function removeCategory(TemplateCategory $category): self
+    {
+        if ($this->categories->removeElement($category)) {
+            if ($category->getItems()->contains($this)) {
+                $category->removeItem($this);
+            }
+        }
 
         return $this;
     }

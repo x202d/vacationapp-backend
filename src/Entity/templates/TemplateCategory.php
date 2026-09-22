@@ -49,13 +49,13 @@ class TemplateCategory
     #[Groups('list')]
     private ?DateTimeImmutable $updatedAt = null;
 
-    #[ORM\OneToMany(
+    #[ORM\ManyToMany(
         targetEntity: TemplateItem::class,
-        mappedBy: 'category',
-        cascade: ['persist', 'remove'],
+        inversedBy: 'categories',
     )]
-    #[Groups('details')]
-    /** @var Collection<int, TemplateItem> $items */
+    #[ORM\JoinTable(name: 'template_category_item')]
+    #[Groups(['list'])]
+    /** @var Collection<int, TemplateItem> */
     private Collection $items;
 
     public function __construct()
@@ -151,7 +151,10 @@ class TemplateCategory
     {
         if (!$this->items->contains($item)) {
             $this->items->add($item);
-            $item->setCategory($this);
+
+            if (!$item->getCategories()->contains($this)) {
+                $item->addCategory($this);
+            }
         }
 
         return $this;
@@ -159,8 +162,18 @@ class TemplateCategory
 
     public function removeItem(TemplateItem $item): self
     {
-        $this->items->removeElement($item);
+        if ($this->items->removeElement($item)) {
+            if ($item->getCategories()->contains($this)) {
+                $item->removeCategory($this);
+            }
+        }
 
         return $this;
+    }
+
+    #[Groups('list')]
+    public function getItemsCount(): int
+    {
+        return $this->items->count();
     }
 }

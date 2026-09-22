@@ -3,6 +3,7 @@
 namespace App\Controller\templates;
 
 use App\Controller\BaseApiController;
+use App\Entity\templates\TemplateItem;
 use App\Entity\templates\TemplateCategory;
 use App\Entity\templates\TemplateTourType;
 use Symfony\Component\HttpFoundation\Request;
@@ -89,5 +90,25 @@ final class TemplateCategoryController extends BaseApiController
         $this->entityManager->flush();
 
         return $this->json(null, 204);
+    }
+
+    #[Route('/{id}/items', name: 'update_items', methods: ['PUT', 'PATCH'])]
+    public function updateCategories(TemplateCategory $item, Request $request): JsonResponse
+    {
+        $data = json_decode($request->getContent(), true);
+
+        $items = $this->entityManager->getRepository(TemplateItem::class)->findBy(['id' => $data['itemIds']]);
+
+        foreach ($item->getItems() as $catItem) {
+            $item->removeItem($catItem);
+        }
+
+        foreach ($items as $newItem) {
+            $item->addItem($newItem);
+        }
+
+        $this->entityManager->flush();
+
+        return $this->jsonResponse($item->getItems(), ['list']);
     }
 }
