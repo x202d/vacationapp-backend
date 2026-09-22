@@ -38,13 +38,12 @@ class TemplateTourType
     #[Groups('list')]
     private ?DateTimeImmutable $updatedAt = null;
 
-    #[ORM\OneToMany(
+    #[ORM\ManyToMany(
         targetEntity: TemplateCategory::class,
-        mappedBy: 'templateTourType',
-        cascade: ['persist', 'remove'],
+        mappedBy: 'templateTourTypes',
     )]
-    #[Groups('list')]
-    /** @var Collection<int,TemplateCategory> $templateCategories */
+    #[Groups(['details'])]
+    /** @var Collection<int, TemplateCategory> */
     private Collection $templateCategories;
 
     public function __construct()
@@ -128,7 +127,10 @@ class TemplateTourType
     {
         if (!$this->templateCategories->contains($templateCategory)) {
             $this->templateCategories->add($templateCategory);
-            $templateCategory->setTemplateTourType($this);
+
+            if (!$templateCategory->getTemplateTourTypes()->contains($this)) {
+                $templateCategory->addTemplateTourType($this);
+            }
         }
 
         return $this;
@@ -136,9 +138,18 @@ class TemplateTourType
 
     public function removeTemplateCategory(TemplateCategory $templateCategory): self
     {
-        $this->templateCategories->removeElement($templateCategory);
-        $templateCategory->setTemplateTourType(null);
+        if ($this->templateCategories->removeElement($templateCategory)) {
+            if ($templateCategory->getTemplateTourTypes()->contains($this)) {
+                $templateCategory->removeTemplateTourType($this);
+            }
+        }
 
         return $this;
+    }
+
+    #[Groups('list')]
+    public function getCategoriesCount(): int
+    {
+        return $this->templateCategories->count();
     }
 }

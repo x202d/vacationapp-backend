@@ -18,16 +18,13 @@ class TemplateCategory
     #[Groups('list')]
     private ?Uuid $id = null;
 
-    #[ORM\ManyToOne(
+    #[ORM\ManyToMany(
         targetEntity: TemplateTourType::class,
         inversedBy: 'templateCategories',
     )]
-    #[ORM\JoinColumn(
-        name: 'template_tour_type_id',
-        referencedColumnName: 'id',
-        nullable: true,
-    )]
-    private ?TemplateTourType $templateTourType;
+    #[ORM\JoinTable(name: 'template_tour_type_category')]
+    /** @var Collection<int, TemplateTourType> */
+    private Collection $templateTourTypes;
 
     #[ORM\Column(type: 'string', length: 160)]
     #[Groups('list')]
@@ -61,6 +58,7 @@ class TemplateCategory
     public function __construct()
     {
         $this->items = new ArrayCollection();
+        $this->templateTourTypes = new ArrayCollection();
     }
 
     #[ORM\PrePersist]
@@ -81,14 +79,34 @@ class TemplateCategory
         return $this->id;
     }
 
-    public function getTemplateTourType(): TemplateTourType
+    /**
+     * @return Collection<int, TemplateTourType>
+     */
+    public function getTemplateTourTypes(): Collection
     {
-        return $this->templateTourType;
+        return $this->templateTourTypes;
     }
 
-    public function setTemplateTourType(?TemplateTourType $templateTourType): self
+    public function addTemplateTourType(TemplateTourType $templateTourType): self
     {
-        $this->templateTourType = $templateTourType;
+        if (!$this->templateTourTypes->contains($templateTourType)) {
+            $this->templateTourTypes->add($templateTourType);
+
+            if (!$templateTourType->getTemplateCategories()->contains($this)) {
+                $templateTourType->addTemplateCategory($this);
+            }
+        }
+
+        return $this;
+    }
+
+    public function removeTemplateTourType(TemplateTourType $templateTourType): self
+    {
+        if ($this->templateTourTypes->removeElement($templateTourType)) {
+            if ($templateTourType->getTemplateCategories()->contains($this)) {
+                $templateTourType->removeTemplateCategory($this);
+            }
+        }
 
         return $this;
     }
@@ -175,5 +193,11 @@ class TemplateCategory
     public function getItemsCount(): int
     {
         return $this->items->count();
+    }
+
+    #[Groups('list')]
+    public function getToursCount(): int
+    {
+        return $this->templateTourTypes->count();
     }
 }
