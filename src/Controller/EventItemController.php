@@ -2,13 +2,13 @@
 
 namespace App\Controller;
 
-use App\Entity\EventCategory;
 use App\Entity\EventItem;
-use Symfony\Component\HttpFoundation\JsonResponse;
+use App\Entity\EventCategory;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Serializer\Normalizer\AbstractNormalizer;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 
 #[Route('/api/event-items', name: 'event_item_')]
 final class EventItemController extends BaseApiController
@@ -20,7 +20,7 @@ final class EventItemController extends BaseApiController
             $this->entityManager
                 ->getRepository(EventItem::class)
                 ->findAll(),
-            ['list']
+            ['list'],
         );
     }
 
@@ -29,7 +29,7 @@ final class EventItemController extends BaseApiController
     {
         return $this->jsonResponse(
             $eventItem,
-            ['list', 'details']
+            ['list', 'details'],
         );
     }
 
@@ -41,13 +41,13 @@ final class EventItemController extends BaseApiController
                 EventItem::class,
                 $request,
                 [
-                    'eventCategory' => \App\Entity\EventCategory::class,
-                ]
+                    'eventCategory' => EventCategory::class,
+                ],
             );
         } catch (BadRequestHttpException $exception) {
             return $this->json(
                 ['error' => $exception->getMessage()],
-                400
+                400,
             );
         }
 
@@ -60,17 +60,17 @@ final class EventItemController extends BaseApiController
     #[Route('/{id}', name: 'update', methods: ['PUT', 'PATCH'])]
     public function update(
         Request $request,
-        EventItem $eventItem
+        EventItem $eventItem,
     ): JsonResponse {
         $this->deserializeRequestWithRelations(
             EventItem::class,
             $request,
             [
-                'eventCategory' => \App\Entity\EventCategory::class,
+                'eventCategory' => EventCategory::class,
             ],
             [
                 AbstractNormalizer::OBJECT_TO_POPULATE => $eventItem,
-            ]
+            ],
         );
 
         $this->entityManager->flush();

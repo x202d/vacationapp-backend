@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Serializer;
 
 use Doctrine\ORM\EntityManagerInterface;
@@ -8,10 +9,11 @@ use Symfony\Component\Serializer\Normalizer\DenormalizerInterface;
 class DoctrineEntityDenormalizer implements DenormalizerInterface
 {
     public function __construct(
-        private EntityManagerInterface $entityManager
-    ) {}
+        private EntityManagerInterface $entityManager,
+    ) {
+    }
 
-    public function denormalize(mixed $data, string$type, ?string $format = null, array$context = []): object
+    public function denormalize(mixed $data, string $type, ?string $format = null, array $context = []): object
     {
         // Holt die ID, egal ob als Zahl/String (`"category": 3`) oder Objekt (`"category": {"id": 3}`)
         $id = is_array($data) ? ($data['id'] ?? null) : $data;
@@ -20,7 +22,7 @@ class DoctrineEntityDenormalizer implements DenormalizerInterface
             throw new NotFoundHttpException("Keine ID für Entity vom Typ {$type} angegeben.");
         }
 
-        $entity =$this->entityManager->find($type,$id);
+        $entity = $this->entityManager->find($type, $id);
 
         if (!$entity) {
             throw new NotFoundHttpException("Entity vom Typ {$type} mit ID {$id} wurde nicht gefunden.");
@@ -29,7 +31,7 @@ class DoctrineEntityDenormalizer implements DenormalizerInterface
         return $entity;
     }
 
-    public function supportsDenormalization(mixed $data, string$type, ?string $format = null, array$context = []): bool
+    public function supportsDenormalization(mixed $data, string $type, ?string $format = null, array $context = []): bool
     {
         // 1. Prüfen, ob eine Klasse existiert und eine Doctrine-Entity ist
         if (!class_exists($type) || $this->entityManager->getMetadataFactory()->isTransient($type)) {

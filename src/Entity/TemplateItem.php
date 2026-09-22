@@ -15,12 +15,12 @@ class TemplateItem
 
     #[ORM\ManyToOne(
         targetEntity: TemplateCategory::class,
-        inversedBy: 'items'
+        inversedBy: 'items',
     )]
     #[ORM\JoinColumn(
         name: 'category_id',
         referencedColumnName: 'id',
-        nullable: false
+        nullable: false,
     )]
     private TemplateCategory $category;
 

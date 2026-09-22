@@ -20,17 +20,17 @@ final class TemplateCategoryController extends BaseApiController
             $this->entityManager
                 ->getRepository(TemplateCategory::class)
                 ->findAll(),
-            ['list']
+            ['list'],
         );
     }
 
     #[Route('/{id}', name: 'show', methods: ['GET'])]
     public function show(
-        TemplateCategory $templateCategory
+        TemplateCategory $templateCategory,
     ): JsonResponse {
         return $this->jsonResponse(
             $templateCategory,
-            ['list', 'details']
+            ['list', 'details'],
         );
     }
 
@@ -38,30 +38,31 @@ final class TemplateCategoryController extends BaseApiController
     public function create(Request $request): JsonResponse
     {
         try {
+            /** @var TemplateCategory $templateCategory */
             $templateCategory = $this->deserializeRequestWithRelations(
                 TemplateCategory::class,
                 $request,
                 [
                     'tourType' => TourType::class,
-                ]
+                ],
             );
+
+            $this->entityManager->persist($templateCategory);
+            $this->entityManager->flush();
+
+            return $this->show($templateCategory);
         } catch (BadRequestHttpException $exception) {
             return $this->json(
                 ['error' => $exception->getMessage()],
-                400
+                400,
             );
         }
-
-        $this->entityManager->persist($templateCategory);
-        $this->entityManager->flush();
-
-        return $this->show($templateCategory);
     }
 
     #[Route('/{id}', name: 'update', methods: ['PUT', 'PATCH'])]
     public function update(
         Request $request,
-        TemplateCategory $templateCategory
+        TemplateCategory $templateCategory,
     ): JsonResponse {
         $this->deserializeRequestWithRelations(
             TemplateCategory::class,
@@ -71,7 +72,7 @@ final class TemplateCategoryController extends BaseApiController
             ],
             [
                 AbstractNormalizer::OBJECT_TO_POPULATE => $templateCategory,
-            ]
+            ],
         );
 
         $this->entityManager->flush();
@@ -81,7 +82,7 @@ final class TemplateCategoryController extends BaseApiController
 
     #[Route('/{id}', name: 'delete', methods: ['DELETE'])]
     public function delete(
-        TemplateCategory $templateCategory
+        TemplateCategory $templateCategory,
     ): JsonResponse {
         $this->entityManager->remove($templateCategory);
         $this->entityManager->flush();

@@ -15,12 +15,12 @@ class EventItem
 
     #[ORM\ManyToOne(
         targetEntity: EventCategory::class,
-        inversedBy: 'items'
+        inversedBy: 'items',
     )]
     #[ORM\JoinColumn(
         name: 'event_category_id',
         referencedColumnName: 'id',
-        nullable: false
+        nullable: false,
     )]
     private EventCategory $eventCategory;
 
@@ -49,7 +49,7 @@ class EventItem
         mappedBy: 'eventItem',
         targetEntity: EventItemStatus::class,
         cascade: ['persist', 'remove'],
-        orphanRemoval: true
+        orphanRemoval: true,
     )]
     private ?EventItemStatus $status = null;
 
@@ -152,7 +152,7 @@ class EventItem
     {
         $this->status = $status;
 
-        if ($status !== null && $status->getEventItem() !== $this) {
+        if (null !== $status && $status->getEventItem() !== $this) {
             $status->setEventItem($this);
         }
 

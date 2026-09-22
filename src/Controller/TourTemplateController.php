@@ -2,7 +2,6 @@
 
 namespace App\Controller;
 
-use App\Entity\Item;
 use App\Entity\TourTemplate;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -17,7 +16,7 @@ final class TourTemplateController extends BaseApiController
     public function index(): JsonResponse
     {
         return $this->jsonResponse(
-            $this->entityManager->getRepository(TourTemplate::class)->findAll(), ['list']
+            $this->entityManager->getRepository(TourTemplate::class)->findAll(), ['list'],
         );
     }
 
@@ -48,7 +47,7 @@ final class TourTemplateController extends BaseApiController
         $this->deserializeRequest(
             TourTemplate::class,
             $request,
-            [AbstractNormalizer::OBJECT_TO_POPULATE => $item]
+            [AbstractNormalizer::OBJECT_TO_POPULATE => $item],
         );
 
         $this->entityManager->flush();

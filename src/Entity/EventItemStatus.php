@@ -15,12 +15,12 @@ class EventItemStatus
 
     #[ORM\OneToOne(
         targetEntity: EventItem::class,
-        inversedBy: 'status'
+        inversedBy: 'status',
     )]
     #[ORM\JoinColumn(
         name: 'event_item_id',
         referencedColumnName: 'id',
-        nullable: false
+        nullable: false,
     )]
     private EventItem $eventItem;
 

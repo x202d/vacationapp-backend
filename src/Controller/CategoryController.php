@@ -5,8 +5,8 @@ namespace App\Controller;
 use App\Entity\Category;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\Routing\Annotation\Route;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
+use Symfony\Component\Routing\Annotation\Route;
 
 #[Route('/api/categories', name: 'category_')]
 final class CategoryController extends BaseApiController
@@ -15,7 +15,7 @@ final class CategoryController extends BaseApiController
     public function index(): JsonResponse
     {
         return $this->jsonResponse(
-            $this->entityManager->getRepository(Category::class)->findAll(), ['list']
+            $this->entityManager->getRepository(Category::class)->findAll(), ['list'],
         );
     }
 
@@ -62,7 +62,6 @@ final class CategoryController extends BaseApiController
     #[Route('/{id}', name: 'delete', methods: ['DELETE'])]
     public function delete(Category $category): JsonResponse
     {
-
         $this->entityManager->remove($category);
         $this->entityManager->flush();
 

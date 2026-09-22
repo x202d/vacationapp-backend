@@ -22,7 +22,7 @@ abstract class BaseApiController extends AbstractController
     protected function deserializeRequest(
         string $class,
         Request $request,
-        array $context = []
+        array $context = [],
     ): object {
         try {
             $data = $this->serializer->denormalize(
@@ -30,21 +30,18 @@ abstract class BaseApiController extends AbstractController
                     $request->getContent(),
                     true,
                     512,
-                    JSON_THROW_ON_ERROR
+                    JSON_THROW_ON_ERROR,
                 ),
                 $class,
                 'json',
-                $context
+                $context,
             );
         } catch (\JsonException|\Throwable $exception) {
             if ($exception instanceof BadRequestHttpException) {
                 throw $exception;
             }
 
-            throw new BadRequestHttpException(
-                'Invalid request data.',
-                $exception
-            );
+            throw new BadRequestHttpException('Invalid request data.', $exception);
         }
 
         $this->validateEntity($data);
@@ -70,26 +67,21 @@ abstract class BaseApiController extends AbstractController
         string $class,
         Request $request,
         array $relations = [],
-        array $context = []
+        array $context = [],
     ): object {
         try {
             $data = json_decode(
                 $request->getContent(),
                 true,
                 512,
-                JSON_THROW_ON_ERROR
+                JSON_THROW_ON_ERROR,
             );
         } catch (\JsonException $exception) {
-            throw new BadRequestHttpException(
-                'Invalid JSON.',
-                $exception
-            );
+            throw new BadRequestHttpException('Invalid JSON.', $exception);
         }
 
         if (!is_array($data)) {
-            throw new BadRequestHttpException(
-                'Request body must contain a JSON object.'
-            );
+            throw new BadRequestHttpException('Request body must contain a JSON object.');
         }
 
         foreach ($relations as $property => $relationClass) {
@@ -99,18 +91,13 @@ abstract class BaseApiController extends AbstractController
 
             $id = $data[$property];
 
-            if ($id === null) {
+            if (null === $id) {
                 $data[$property] = null;
                 continue;
             }
 
-            if (!is_string($id) || $id === '') {
-                throw new BadRequestHttpException(
-                    sprintf(
-                        'Relation "%s" must contain a valid UUID.',
-                        $property
-                    )
-                );
+            if (!is_string($id) || '' === $id) {
+                throw new BadRequestHttpException(sprintf('Relation "%s" must contain a valid UUID.', $property));
             }
 
             $entity = $this->entityManager
@@ -118,13 +105,7 @@ abstract class BaseApiController extends AbstractController
                 ->find($id);
 
             if (!$entity) {
-                throw new BadRequestHttpException(
-                    sprintf(
-                        '%s with ID "%s" was not found.',
-                        $relationClass,
-                        $id
-                    )
-                );
+                throw new BadRequestHttpException(sprintf('%s with ID "%s" was not found.', $relationClass, $id));
             }
 
             $data[$property] = $entity;
@@ -135,13 +116,10 @@ abstract class BaseApiController extends AbstractController
                 $data,
                 $class,
                 'json',
-                $context
+                $context,
             );
         } catch (\Throwable $exception) {
-            throw new BadRequestHttpException(
-                'Invalid request data.',
-                $exception
-            );
+            throw new BadRequestHttpException('Invalid request data.', $exception);
         }
 
         $this->validateEntity($entity);
@@ -153,7 +131,7 @@ abstract class BaseApiController extends AbstractController
     {
         $errors = $this->validator->validate($entity);
 
-        if (count($errors) === 0) {
+        if (0 === count($errors)) {
             return;
         }
 
@@ -163,22 +141,20 @@ abstract class BaseApiController extends AbstractController
             $messages[$error->getPropertyPath()] = $error->getMessage();
         }
 
-        throw new BadRequestHttpException(
-            json_encode($messages, JSON_THROW_ON_ERROR)
-        );
+        throw new BadRequestHttpException(json_encode($messages, JSON_THROW_ON_ERROR));
     }
 
     protected function jsonResponse(
         mixed $data,
-        array $groups = []
+        array $groups = [],
     ): JsonResponse {
         return $this->json(
             $data,
             200,
             [],
-            $groups !== []
+            [] !== $groups
                 ? ['groups' => $groups]
-                : []
+                : [],
         );
     }
 }

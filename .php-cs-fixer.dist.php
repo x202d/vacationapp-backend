@@ -32,7 +32,7 @@ return (new Config())
          * Imports
          */
         'ordered_imports' => [
-            'sort_algorithm' => 'alpha',
+            'sort_algorithm' => 'length',
             'imports_order' => [
                 'class',
                 'function',

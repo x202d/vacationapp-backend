@@ -19,7 +19,7 @@ final class EventController extends BaseApiController
             $this->entityManager
                 ->getRepository(Event::class)
                 ->findAll(),
-            ['list']
+            ['list'],
         );
     }
 
@@ -28,7 +28,7 @@ final class EventController extends BaseApiController
     {
         return $this->jsonResponse(
             $event,
-            ['list', 'details']
+            ['list', 'details'],
         );
     }
 
@@ -38,12 +38,12 @@ final class EventController extends BaseApiController
         try {
             $event = $this->deserializeRequest(
                 Event::class,
-                $request
+                $request,
             );
         } catch (BadRequestHttpException $exception) {
             return $this->json(
                 ['error' => $exception->getMessage()],
-                400
+                400,
             );
         }
 
@@ -56,14 +56,14 @@ final class EventController extends BaseApiController
     #[Route('/{id}', name: 'update', methods: ['PUT', 'PATCH'])]
     public function update(
         Request $request,
-        Event $event
+        Event $event,
     ): JsonResponse {
         $this->deserializeRequest(
             Event::class,
             $request,
             [
                 AbstractNormalizer::OBJECT_TO_POPULATE => $event,
-            ]
+            ],
         );
 
         $this->entityManager->flush();
