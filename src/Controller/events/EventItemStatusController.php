@@ -1,14 +1,15 @@
 <?php
 
-namespace App\Controller;
+namespace App\Controller\events;
 
-use App\Entity\EventItem;
-use App\Entity\EventItemStatus;
-use Symfony\Component\HttpFoundation\JsonResponse;
+use App\Entity\events\EventItem;
+use App\Controller\BaseApiController;
+use App\Entity\events\EventItemStatus;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Serializer\Normalizer\AbstractNormalizer;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 
 #[Route('/api/event-item-statuses', name: 'event_item_status_')]
 final class EventItemStatusController extends BaseApiController
@@ -38,6 +39,7 @@ final class EventItemStatusController extends BaseApiController
     public function create(Request $request): JsonResponse
     {
         try {
+            /** @var EventItemStatus $eventItemStatus */
             $eventItemStatus = $this->deserializeRequestWithRelations(
                 EventItemStatus::class,
                 $request,
@@ -45,17 +47,17 @@ final class EventItemStatusController extends BaseApiController
                     'eventItem' => EventItem::class,
                 ],
             );
+
+            $this->entityManager->persist($eventItemStatus);
+            $this->entityManager->flush();
+
+            return $this->show($eventItemStatus);
         } catch (BadRequestHttpException $exception) {
             return $this->json(
                 ['error' => $exception->getMessage()],
                 400,
             );
         }
-
-        $this->entityManager->persist($eventItemStatus);
-        $this->entityManager->flush();
-
-        return $this->show($eventItemStatus);
     }
 
     #[Route('/{id}', name: 'update', methods: ['PUT', 'PATCH'])]

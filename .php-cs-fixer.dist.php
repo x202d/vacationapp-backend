@@ -7,8 +7,8 @@ use PhpCsFixer\Finder;
 
 $finder = Finder::create()
     ->in([
-        __DIR__ . '/src',
-        __DIR__ . '/tests',
+        __DIR__.'/src',
+        __DIR__.'/tests',
     ])
     ->exclude([
         'var',
@@ -24,6 +24,7 @@ return (new Config())
          * PHP
          */
         'declare_strict_types' => false,
+        'fully_qualified_strict_types' => false,
         'array_syntax' => [
             'syntax' => 'short',
         ],
@@ -38,6 +39,9 @@ return (new Config())
                 'function',
                 'const',
             ],
+        ],
+        'global_namespace_import' => [
+            'import_classes' => true,
         ],
         'no_unused_imports' => true,
 
@@ -63,6 +67,7 @@ return (new Config())
          */
         'phpdoc_trim' => true,
         'phpdoc_types' => true,
+        'phpdoc_var_without_name' => false,
         'phpdoc_no_useless_inheritdoc' => true,
 
         /*

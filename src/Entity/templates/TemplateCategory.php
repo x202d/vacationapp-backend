@@ -1,12 +1,13 @@
 <?php
 
-namespace App\Entity;
+namespace App\Entity\templates;
 
-use Doctrine\Common\Collections\ArrayCollection;
-use Doctrine\Common\Collections\Collection;
-use Doctrine\ORM\Mapping as ORM;
-use Symfony\Component\Serializer\Attribute\Groups;
+use DateTimeImmutable;
 use Symfony\Component\Uid\Uuid;
+use Doctrine\ORM\Mapping as ORM;
+use Doctrine\Common\Collections\Collection;
+use Doctrine\Common\Collections\ArrayCollection;
+use Symfony\Component\Serializer\Attribute\Groups;
 
 #[ORM\Entity]
 #[ORM\HasLifecycleCallbacks]
@@ -18,15 +19,15 @@ class TemplateCategory
     private ?Uuid $id = null;
 
     #[ORM\ManyToOne(
-        targetEntity: TourType::class,
+        targetEntity: TemplateTourType::class,
         inversedBy: 'templateCategories',
     )]
     #[ORM\JoinColumn(
-        name: 'tour_type_id',
+        name: 'template_tour_type_id',
         referencedColumnName: 'id',
-        nullable: false,
+        nullable: true,
     )]
-    private TourType $tourType;
+    private TemplateTourType $templateTourType;
 
     #[ORM\Column(type: 'string', length: 160)]
     #[Groups('list')]
@@ -42,19 +43,19 @@ class TemplateCategory
 
     #[ORM\Column(name: 'created_at', type: 'datetime_immutable')]
     #[Groups('list')]
-    private \DateTimeImmutable $createdAt;
+    private DateTimeImmutable $createdAt;
 
     #[ORM\Column(name: 'updated_at', type: 'datetime_immutable', nullable: true)]
     #[Groups('list')]
-    private ?\DateTimeImmutable $updatedAt = null;
+    private ?DateTimeImmutable $updatedAt = null;
 
     #[ORM\OneToMany(
         targetEntity: TemplateItem::class,
         mappedBy: 'category',
         cascade: ['persist', 'remove'],
-        orphanRemoval: true,
     )]
     #[Groups('details')]
+    /** @var Collection<int, TemplateItem> $items */
     private Collection $items;
 
     public function __construct()
@@ -66,13 +67,13 @@ class TemplateCategory
     public function prePersist(): void
     {
         $this->id ??= Uuid::v7();
-        $this->createdAt = new \DateTimeImmutable();
+        $this->createdAt = new DateTimeImmutable();
     }
 
     #[ORM\PreUpdate]
     public function preUpdate(): void
     {
-        $this->updatedAt = new \DateTimeImmutable();
+        $this->updatedAt = new DateTimeImmutable();
     }
 
     public function getId(): ?Uuid
@@ -80,14 +81,14 @@ class TemplateCategory
         return $this->id;
     }
 
-    public function getTourType(): TourType
+    public function getTemplateTourType(): TemplateTourType
     {
-        return $this->tourType;
+        return $this->templateTourType;
     }
 
-    public function setTourType(TourType $tourType): self
+    public function setTemplateTourType(TemplateTourType $templateTourType): self
     {
-        $this->tourType = $tourType;
+        $this->templateTourType = $templateTourType;
 
         return $this;
     }
@@ -128,12 +129,12 @@ class TemplateCategory
         return $this;
     }
 
-    public function getCreatedAt(): \DateTimeImmutable
+    public function getCreatedAt(): DateTimeImmutable
     {
         return $this->createdAt;
     }
 
-    public function getUpdatedAt(): ?\DateTimeImmutable
+    public function getUpdatedAt(): ?DateTimeImmutable
     {
         return $this->updatedAt;
     }

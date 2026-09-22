@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Entity;
+namespace App\Entity\templates;
 
+use DateTimeImmutable;
 use Symfony\Component\Uid\Uuid;
 use Doctrine\ORM\Mapping as ORM;
 use Doctrine\Common\Collections\Collection;
@@ -10,7 +11,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
 
 #[ORM\Entity]
 #[ORM\HasLifecycleCallbacks]
-class TourType
+class TemplateTourType
 {
     #[ORM\Id]
     #[ORM\Column(type: 'uuid', nullable: false)]
@@ -31,21 +32,20 @@ class TourType
 
     #[ORM\Column(name: 'created_at', type: 'datetime_immutable')]
     #[Groups('list')]
-    private \DateTimeImmutable $createdAt;
+    private DateTimeImmutable $createdAt;
 
     #[ORM\Column(name: 'updated_at', type: 'datetime_immutable', nullable: true)]
     #[Groups('list')]
-    private ?\DateTimeImmutable $updatedAt = null;
+    private ?DateTimeImmutable $updatedAt = null;
 
-    /** @var ArrayCollection<TemplateCategory>|Collection */
     #[ORM\OneToMany(
         targetEntity: TemplateCategory::class,
-        mappedBy: 'tourType',
+        mappedBy: 'templateTourType',
         cascade: ['persist', 'remove'],
     )]
     #[Groups('list')]
-    /** @var Collection|ArrayCollection<TemplateCategory> */
-    private Collection|ArrayCollection $templateCategories;
+    /** @var Collection<int,TemplateCategory> $templateCategories */
+    private Collection $templateCategories;
 
     public function __construct()
     {
@@ -56,13 +56,13 @@ class TourType
     public function prePersist(): void
     {
         $this->id ??= Uuid::v7();
-        $this->createdAt = new \DateTimeImmutable();
+        $this->createdAt = new DateTimeImmutable();
     }
 
     #[ORM\PreUpdate]
     public function preUpdate(): void
     {
-        $this->updatedAt = new \DateTimeImmutable();
+        $this->updatedAt = new DateTimeImmutable();
     }
 
     public function getId(): ?Uuid
@@ -106,12 +106,12 @@ class TourType
         return $this;
     }
 
-    public function getCreatedAt(): \DateTimeImmutable
+    public function getCreatedAt(): DateTimeImmutable
     {
         return $this->createdAt;
     }
 
-    public function getUpdatedAt(): ?\DateTimeImmutable
+    public function getUpdatedAt(): ?DateTimeImmutable
     {
         return $this->updatedAt;
     }
@@ -128,7 +128,7 @@ class TourType
     {
         if (!$this->templateCategories->contains($templateCategory)) {
             $this->templateCategories->add($templateCategory);
-            $templateCategory->setTourType($this);
+            $templateCategory->setTemplateTourType($this);
         }
 
         return $this;

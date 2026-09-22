@@ -1,9 +1,10 @@
 <?php
 
-namespace App\Controller;
+namespace App\Controller\events;
 
-use App\Entity\EventItem;
-use App\Entity\EventCategory;
+use App\Entity\events\EventItem;
+use App\Entity\events\EventCategory;
+use App\Controller\BaseApiController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -37,6 +38,7 @@ final class EventItemController extends BaseApiController
     public function create(Request $request): JsonResponse
     {
         try {
+            /** @var EventItem $eventItem */
             $eventItem = $this->deserializeRequestWithRelations(
                 EventItem::class,
                 $request,
@@ -44,17 +46,17 @@ final class EventItemController extends BaseApiController
                     'eventCategory' => EventCategory::class,
                 ],
             );
+
+            $this->entityManager->persist($eventItem);
+            $this->entityManager->flush();
+
+            return $this->show($eventItem);
         } catch (BadRequestHttpException $exception) {
             return $this->json(
                 ['error' => $exception->getMessage()],
                 400,
             );
         }
-
-        $this->entityManager->persist($eventItem);
-        $this->entityManager->flush();
-
-        return $this->show($eventItem);
     }
 
     #[Route('/{id}', name: 'update', methods: ['PUT', 'PATCH'])]
