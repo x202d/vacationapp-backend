@@ -40,7 +40,7 @@ class Event
         mappedBy: 'event',
         targetEntity: EventCategory::class,
         cascade: ['persist', 'remove'],
-        orphanRemoval: true
+        orphanRemoval: true,
     )]
     private Collection $categories;
 

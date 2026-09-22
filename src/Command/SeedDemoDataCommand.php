@@ -13,7 +13,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 
 #[AsCommand(
     name: 'app:seed-demo-data',
-    description: 'Seeds the database with example categories and items.'
+    description: 'Seeds the database with example categories and items.',
 )]
 final class SeedDemoDataCommand extends Command
 {
@@ -64,7 +64,7 @@ final class SeedDemoDataCommand extends Command
                     $itemData['name'],
                     $itemData['amount'],
                     $category,
-                    $itemData['description']
+                    $itemData['description'],
                 );
 
                 $this->entityManager->persist($item);

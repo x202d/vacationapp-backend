@@ -16,7 +16,7 @@ final class ItemController extends BaseApiController
     public function index(): JsonResponse
     {
         return $this->jsonResponse(
-            $this->entityManager->getRepository(Item::class)->findAll(), ['list']
+            $this->entityManager->getRepository(Item::class)->findAll(), ['list'],
         );
     }
 
@@ -47,7 +47,7 @@ final class ItemController extends BaseApiController
         $this->deserializeRequest(
             Item::class,
             $request,
-            [AbstractNormalizer::OBJECT_TO_POPULATE => $item]
+            [AbstractNormalizer::OBJECT_TO_POPULATE => $item],
         );
 
         $this->entityManager->flush();

@@ -19,12 +19,12 @@ class TemplateCategory
 
     #[ORM\ManyToOne(
         targetEntity: TourType::class,
-        inversedBy: 'templateCategories'
+        inversedBy: 'templateCategories',
     )]
     #[ORM\JoinColumn(
         name: 'tour_type_id',
         referencedColumnName: 'id',
-        nullable: false
+        nullable: false,
     )]
     private TourType $tourType;
 
@@ -49,10 +49,10 @@ class TemplateCategory
     private ?\DateTimeImmutable $updatedAt = null;
 
     #[ORM\OneToMany(
-        mappedBy: 'category',
         targetEntity: TemplateItem::class,
+        mappedBy: 'category',
         cascade: ['persist', 'remove'],
-        orphanRemoval: true
+        orphanRemoval: true,
     )]
     #[Groups('details')]
     private Collection $items;

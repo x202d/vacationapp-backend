@@ -94,6 +94,7 @@ class TourTemplate
     {
         $this->createdAt = new \DateTimeImmutable();
     }
+
     #[ORM\PreUpdate]
     public function preUpdate(): void
     {

@@ -17,12 +17,12 @@ class EventCategory
 
     #[ORM\ManyToOne(
         targetEntity: Event::class,
-        inversedBy: 'categories'
+        inversedBy: 'categories',
     )]
     #[ORM\JoinColumn(
         name: 'event_id',
         referencedColumnName: 'id',
-        nullable: false
+        nullable: false,
     )]
     private Event $event;
 
@@ -45,7 +45,7 @@ class EventCategory
         mappedBy: 'eventCategory',
         targetEntity: EventItem::class,
         cascade: ['persist', 'remove'],
-        orphanRemoval: true
+        orphanRemoval: true,
     )]
     private Collection $items;
 

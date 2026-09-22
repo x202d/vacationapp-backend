@@ -37,14 +37,15 @@ class TourType
     #[Groups('list')]
     private ?\DateTimeImmutable $updatedAt = null;
 
+    /** @var ArrayCollection<TemplateCategory>|Collection */
     #[ORM\OneToMany(
         targetEntity: TemplateCategory::class,
         mappedBy: 'tourType',
         cascade: ['persist', 'remove'],
-        orphanRemoval: true
+        orphanRemoval: true,
     )]
     #[Groups('list')]
-    private Collection $templateCategories;
+    private Collection|ArrayCollection $templateCategories;
 
     public function __construct()
     {

@@ -20,17 +20,17 @@ final class EventItemStatusController extends BaseApiController
             $this->entityManager
                 ->getRepository(EventItemStatus::class)
                 ->findAll(),
-            ['list']
+            ['list'],
         );
     }
 
     #[Route('/{id}', name: 'show', methods: ['GET'])]
     public function show(
-        EventItemStatus $eventItemStatus
+        EventItemStatus $eventItemStatus,
     ): JsonResponse {
         return $this->jsonResponse(
             $eventItemStatus,
-            ['list', 'details']
+            ['list', 'details'],
         );
     }
 
@@ -43,12 +43,12 @@ final class EventItemStatusController extends BaseApiController
                 $request,
                 [
                     'eventItem' => EventItem::class,
-                ]
+                ],
             );
         } catch (BadRequestHttpException $exception) {
             return $this->json(
                 ['error' => $exception->getMessage()],
-                400
+                400,
             );
         }
 
@@ -61,7 +61,7 @@ final class EventItemStatusController extends BaseApiController
     #[Route('/{id}', name: 'update', methods: ['PUT', 'PATCH'])]
     public function update(
         Request $request,
-        EventItemStatus $eventItemStatus
+        EventItemStatus $eventItemStatus,
     ): JsonResponse {
         $this->deserializeRequestWithRelations(
             EventItemStatus::class,
@@ -71,7 +71,7 @@ final class EventItemStatusController extends BaseApiController
             ],
             [
                 AbstractNormalizer::OBJECT_TO_POPULATE => $eventItemStatus,
-            ]
+            ],
         );
 
         $this->entityManager->flush();
@@ -81,7 +81,7 @@ final class EventItemStatusController extends BaseApiController
 
     #[Route('/{id}', name: 'delete', methods: ['DELETE'])]
     public function delete(
-        EventItemStatus $eventItemStatus
+        EventItemStatus $eventItemStatus,
     ): JsonResponse {
         $this->entityManager->remove($eventItemStatus);
         $this->entityManager->flush();
