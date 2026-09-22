@@ -2,11 +2,11 @@
 
 namespace App\Entity;
 
-use Doctrine\Common\Collections\ArrayCollection;
-use Doctrine\Common\Collections\Collection;
-use Doctrine\ORM\Mapping as ORM;
-use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Uid\Uuid;
+use Doctrine\ORM\Mapping as ORM;
+use Doctrine\Common\Collections\Collection;
+use Doctrine\Common\Collections\ArrayCollection;
+use Symfony\Component\Serializer\Attribute\Groups;
 
 #[ORM\Entity]
 #[ORM\HasLifecycleCallbacks]
@@ -42,9 +42,9 @@ class TourType
         targetEntity: TemplateCategory::class,
         mappedBy: 'tourType',
         cascade: ['persist', 'remove'],
-        orphanRemoval: true,
     )]
     #[Groups('list')]
+    /** @var Collection|ArrayCollection<TemplateCategory> */
     private Collection|ArrayCollection $templateCategories;
 
     public function __construct()

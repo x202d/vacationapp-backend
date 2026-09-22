@@ -3,10 +3,10 @@
 namespace App\Controller;
 
 use App\Entity\Category;
-use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
-use Symfony\Component\Routing\Annotation\Route;
 
 #[Route('/api/categories', name: 'category_')]
 final class CategoryController extends BaseApiController
