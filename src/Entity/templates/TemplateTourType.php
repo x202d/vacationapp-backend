@@ -137,6 +137,7 @@ class TemplateTourType
     public function removeTemplateCategory(TemplateCategory $templateCategory): self
     {
         $this->templateCategories->removeElement($templateCategory);
+        $templateCategory->setTemplateTourType(null);
 
         return $this;
     }

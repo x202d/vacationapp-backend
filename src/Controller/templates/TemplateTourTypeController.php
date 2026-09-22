@@ -3,6 +3,7 @@
 namespace App\Controller\templates;
 
 use App\Controller\BaseApiController;
+use App\Entity\templates\TemplateCategory;
 use App\Entity\templates\TemplateTourType;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
@@ -31,15 +32,16 @@ final class TemplateTourTypeController extends BaseApiController
     public function create(Request $request): JsonResponse
     {
         try {
+            /** @var TemplateTourType $item */
             $item = $this->deserializeRequest(TemplateTourType::class, $request);
+
+            $this->entityManager->persist($item);
+            $this->entityManager->flush();
+
+            return $this->show($item);
         } catch (BadRequestHttpException $exception) {
             return $this->json(['error' => $exception->getMessage()], 400);
         }
-
-        $this->entityManager->persist($item);
-        $this->entityManager->flush();
-
-        return $this->show($item);
     }
 
     #[Route('/{id}', name: 'update', methods: ['PUT', 'PATCH'])]
@@ -63,5 +65,25 @@ final class TemplateTourTypeController extends BaseApiController
         $this->entityManager->flush();
 
         return $this->json(null, 204);
+    }
+
+    #[Route('/{id}/categories', name: 'update_categories', methods: ['PUT'])]
+    public function updateCategories(TemplateTourType $item, Request $request): JsonResponse
+    {
+        $data = json_decode($request->getContent(), true);
+
+        $categories = $this->entityManager->getRepository(TemplateCategory::class)->findBy(['id' => $data['categoryIds']]);
+
+        foreach ($item->getTemplateCategories() as $templateCategory) {
+            $item->removeTemplateCategory($templateCategory);
+        }
+
+        foreach ($categories as $category) {
+            $item->addTemplateCategory($category);
+        }
+
+        $this->entityManager->flush();
+
+        return $this->jsonResponse($item->getTemplateCategories(), ['list']);
     }
 }

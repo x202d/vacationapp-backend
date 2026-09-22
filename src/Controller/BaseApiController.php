@@ -2,13 +2,15 @@
 
 namespace App\Controller;
 
+use Throwable;
+use JsonException;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
-use Symfony\Component\Serializer\Normalizer\DenormalizerInterface;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\Serializer\Normalizer\DenormalizerInterface;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 
 abstract class BaseApiController extends AbstractController
 {
@@ -23,7 +25,7 @@ abstract class BaseApiController extends AbstractController
         string $class,
         Request $request,
         array $context = [],
-    ): object {
+    ): object|array {
         try {
             $data = $this->serializer->denormalize(
                 json_decode(
@@ -36,15 +38,16 @@ abstract class BaseApiController extends AbstractController
                 'json',
                 $context,
             );
-        } catch (\JsonException|\Throwable $exception) {
+        } catch (JsonException|Throwable $exception) {
             if ($exception instanceof BadRequestHttpException) {
                 throw $exception;
             }
 
             throw new BadRequestHttpException('Invalid request data.', $exception);
         }
-
-        $this->validateEntity($data);
+        if (!is_array($data)) {
+            $this->validateEntity($data);
+        }
 
         return $data;
     }
@@ -76,7 +79,7 @@ abstract class BaseApiController extends AbstractController
                 512,
                 JSON_THROW_ON_ERROR,
             );
-        } catch (\JsonException $exception) {
+        } catch (JsonException $exception) {
             throw new BadRequestHttpException('Invalid JSON.', $exception);
         }
 
@@ -118,7 +121,7 @@ abstract class BaseApiController extends AbstractController
                 'json',
                 $context,
             );
-        } catch (\Throwable $exception) {
+        } catch (Throwable $exception) {
             throw new BadRequestHttpException('Invalid request data.', $exception);
         }
 
