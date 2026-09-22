@@ -1,35 +1,35 @@
 <?php
 
-namespace App\Controller;
+namespace App\Controller\templates;
 
-use App\Entity\TemplateCategory;
-use App\Entity\TourType;
-use Symfony\Component\HttpFoundation\JsonResponse;
+use App\Controller\BaseApiController;
+use App\Entity\templates\TemplateItem;
+use App\Entity\templates\TemplateCategory;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Serializer\Normalizer\AbstractNormalizer;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 
-#[Route('/api/template-categories', name: 'template_category_')]
-final class TemplateCategoryController extends BaseApiController
+#[Route('/api/template-items', name: 'template_item_')]
+final class TemplateItemController extends BaseApiController
 {
     #[Route('', name: 'index', methods: ['GET'])]
     public function index(): JsonResponse
     {
         return $this->jsonResponse(
             $this->entityManager
-                ->getRepository(TemplateCategory::class)
+                ->getRepository(TemplateItem::class)
                 ->findAll(),
             ['list'],
         );
     }
 
     #[Route('/{id}', name: 'show', methods: ['GET'])]
-    public function show(
-        TemplateCategory $templateCategory,
-    ): JsonResponse {
+    public function show(TemplateItem $templateItem): JsonResponse
+    {
         return $this->jsonResponse(
-            $templateCategory,
+            $templateItem,
             ['list', 'details'],
         );
     }
@@ -38,19 +38,19 @@ final class TemplateCategoryController extends BaseApiController
     public function create(Request $request): JsonResponse
     {
         try {
-            /** @var TemplateCategory $templateCategory */
-            $templateCategory = $this->deserializeRequestWithRelations(
-                TemplateCategory::class,
+            /** @var TemplateItem $templateItem */
+            $templateItem = $this->deserializeRequestWithRelations(
+                TemplateItem::class,
                 $request,
                 [
-                    'tourType' => TourType::class,
+                    'category' => TemplateCategory::class,
                 ],
             );
 
-            $this->entityManager->persist($templateCategory);
+            $this->entityManager->persist($templateItem);
             $this->entityManager->flush();
 
-            return $this->show($templateCategory);
+            return $this->show($templateItem);
         } catch (BadRequestHttpException $exception) {
             return $this->json(
                 ['error' => $exception->getMessage()],
@@ -62,29 +62,28 @@ final class TemplateCategoryController extends BaseApiController
     #[Route('/{id}', name: 'update', methods: ['PUT', 'PATCH'])]
     public function update(
         Request $request,
-        TemplateCategory $templateCategory,
+        TemplateItem $templateItem,
     ): JsonResponse {
         $this->deserializeRequestWithRelations(
-            TemplateCategory::class,
+            TemplateItem::class,
             $request,
             [
-                'tourType' => TourType::class,
+                'category' => TemplateCategory::class,
             ],
             [
-                AbstractNormalizer::OBJECT_TO_POPULATE => $templateCategory,
+                AbstractNormalizer::OBJECT_TO_POPULATE => $templateItem,
             ],
         );
 
         $this->entityManager->flush();
 
-        return $this->show($templateCategory);
+        return $this->show($templateItem);
     }
 
     #[Route('/{id}', name: 'delete', methods: ['DELETE'])]
-    public function delete(
-        TemplateCategory $templateCategory,
-    ): JsonResponse {
-        $this->entityManager->remove($templateCategory);
+    public function delete(TemplateItem $templateItem): JsonResponse
+    {
+        $this->entityManager->remove($templateItem);
         $this->entityManager->flush();
 
         return $this->json(null, 204);

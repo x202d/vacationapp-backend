@@ -1,27 +1,28 @@
 <?php
 
-namespace App\Controller;
+namespace App\Controller\templates;
 
-use App\Entity\TourTemplate;
-use Symfony\Component\HttpFoundation\JsonResponse;
+use App\Controller\BaseApiController;
+use App\Entity\templates\TemplateTourType;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Serializer\Normalizer\AbstractNormalizer;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 
 #[Route('/api/tour_templates', name: 'tourtemplates_')]
-final class TourTemplateController extends BaseApiController
+final class TemplateTourTypeController extends BaseApiController
 {
     #[Route('', name: 'index', methods: ['GET'])]
     public function index(): JsonResponse
     {
         return $this->jsonResponse(
-            $this->entityManager->getRepository(TourTemplate::class)->findAll(), ['list'],
+            $this->entityManager->getRepository(TemplateTourType::class)->findAll(), ['list'],
         );
     }
 
     #[Route('/{id}', name: 'show', methods: ['GET'])]
-    public function show(TourTemplate $item): JsonResponse
+    public function show(TemplateTourType $item): JsonResponse
     {
         return $this->jsonResponse($item, ['list', 'details']);
     }
@@ -30,7 +31,7 @@ final class TourTemplateController extends BaseApiController
     public function create(Request $request): JsonResponse
     {
         try {
-            $item = $this->deserializeRequest(TourTemplate::class, $request);
+            $item = $this->deserializeRequest(TemplateTourType::class, $request);
         } catch (BadRequestHttpException $exception) {
             return $this->json(['error' => $exception->getMessage()], 400);
         }
@@ -42,10 +43,10 @@ final class TourTemplateController extends BaseApiController
     }
 
     #[Route('/{id}', name: 'update', methods: ['PUT', 'PATCH'])]
-    public function update(Request $request, TourTemplate $item): JsonResponse
+    public function update(Request $request, TemplateTourType $item): JsonResponse
     {
         $this->deserializeRequest(
-            TourTemplate::class,
+            TemplateTourType::class,
             $request,
             [AbstractNormalizer::OBJECT_TO_POPULATE => $item],
         );
@@ -56,7 +57,7 @@ final class TourTemplateController extends BaseApiController
     }
 
     #[Route('/{id}', name: 'delete', methods: ['DELETE'])]
-    public function delete(TourTemplate $item): JsonResponse
+    public function delete(TemplateTourType $item): JsonResponse
     {
         $this->entityManager->remove($item);
         $this->entityManager->flush();

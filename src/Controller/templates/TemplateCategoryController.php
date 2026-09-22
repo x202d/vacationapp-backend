@@ -1,34 +1,36 @@
 <?php
 
-namespace App\Controller;
+namespace App\Controller\templates;
 
-use App\Entity\TemplateItem;
-use App\Entity\TemplateCategory;
+use App\Controller\BaseApiController;
+use App\Entity\templates\TemplateCategory;
+use App\Entity\templates\TemplateTourType;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Serializer\Normalizer\AbstractNormalizer;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 
-#[Route('/api/template-items', name: 'template_item_')]
-final class TemplateItemController extends BaseApiController
+#[Route('/api/template-categories', name: 'template_category_')]
+final class TemplateCategoryController extends BaseApiController
 {
     #[Route('', name: 'index', methods: ['GET'])]
     public function index(): JsonResponse
     {
         return $this->jsonResponse(
             $this->entityManager
-                ->getRepository(TemplateItem::class)
+                ->getRepository(TemplateCategory::class)
                 ->findAll(),
             ['list'],
         );
     }
 
     #[Route('/{id}', name: 'show', methods: ['GET'])]
-    public function show(TemplateItem $templateItem): JsonResponse
-    {
+    public function show(
+        TemplateCategory $templateCategory,
+    ): JsonResponse {
         return $this->jsonResponse(
-            $templateItem,
+            $templateCategory,
             ['list', 'details'],
         );
     }
@@ -37,19 +39,19 @@ final class TemplateItemController extends BaseApiController
     public function create(Request $request): JsonResponse
     {
         try {
-            /** @var TemplateItem $templateItem */
-            $templateItem = $this->deserializeRequestWithRelations(
-                TemplateItem::class,
+            /** @var TemplateCategory $templateCategory */
+            $templateCategory = $this->deserializeRequestWithRelations(
+                TemplateCategory::class,
                 $request,
                 [
-                    'category' => TemplateCategory::class,
+                    'tourType' => TemplateTourType::class,
                 ],
             );
 
-            $this->entityManager->persist($templateItem);
+            $this->entityManager->persist($templateCategory);
             $this->entityManager->flush();
 
-            return $this->show($templateItem);
+            return $this->show($templateCategory);
         } catch (BadRequestHttpException $exception) {
             return $this->json(
                 ['error' => $exception->getMessage()],
@@ -61,28 +63,29 @@ final class TemplateItemController extends BaseApiController
     #[Route('/{id}', name: 'update', methods: ['PUT', 'PATCH'])]
     public function update(
         Request $request,
-        TemplateItem $templateItem,
+        TemplateCategory $templateCategory,
     ): JsonResponse {
         $this->deserializeRequestWithRelations(
-            TemplateItem::class,
+            TemplateCategory::class,
             $request,
             [
-                'category' => TemplateCategory::class,
+                'tourType' => TemplateTourType::class,
             ],
             [
-                AbstractNormalizer::OBJECT_TO_POPULATE => $templateItem,
+                AbstractNormalizer::OBJECT_TO_POPULATE => $templateCategory,
             ],
         );
 
         $this->entityManager->flush();
 
-        return $this->show($templateItem);
+        return $this->show($templateCategory);
     }
 
     #[Route('/{id}', name: 'delete', methods: ['DELETE'])]
-    public function delete(TemplateItem $templateItem): JsonResponse
-    {
-        $this->entityManager->remove($templateItem);
+    public function delete(
+        TemplateCategory $templateCategory,
+    ): JsonResponse {
+        $this->entityManager->remove($templateCategory);
         $this->entityManager->flush();
 
         return $this->json(null, 204);
