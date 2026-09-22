@@ -10,7 +10,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Serializer\Normalizer\AbstractNormalizer;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 
-#[Route('/api/tour_templates', name: 'tourtemplates_')]
+#[Route('/api/template-tours', name: 'template_tour_')]
 final class TemplateTourTypeController extends BaseApiController
 {
     #[Route('', name: 'index', methods: ['GET'])]
