@@ -27,7 +27,7 @@ class TemplateCategory
         referencedColumnName: 'id',
         nullable: true,
     )]
-    private TemplateTourType $templateTourType;
+    private ?TemplateTourType $templateTourType;
 
     #[ORM\Column(type: 'string', length: 160)]
     #[Groups('list')]
@@ -86,7 +86,7 @@ class TemplateCategory
         return $this->templateTourType;
     }
 
-    public function setTemplateTourType(TemplateTourType $templateTourType): self
+    public function setTemplateTourType(?TemplateTourType $templateTourType): self
     {
         $this->templateTourType = $templateTourType;
 
