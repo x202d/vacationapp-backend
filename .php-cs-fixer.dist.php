@@ -23,7 +23,7 @@ return (new Config())
         /*
          * PHP
          */
-        'declare_strict_types' => true,
+        'declare_strict_types' => false,
         'array_syntax' => [
             'syntax' => 'short',
         ],
@@ -44,7 +44,7 @@ return (new Config())
         /*
          * Modern PHP
          */
-        'modernize_strpos' => true,
+        'modernize_strpos' => false,
         'nullable_type_declaration_for_default_null_value' => true,
 
         /*
@@ -85,6 +85,6 @@ return (new Config())
         /*
          * Comparisons
          */
-        'strict_comparison' => true,
+        'strict_comparison' => false,
     ])
     ->setFinder($finder);

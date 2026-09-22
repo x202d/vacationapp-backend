@@ -19,51 +19,49 @@ final class TourTypeController extends BaseApiController
             $this->entityManager
                 ->getRepository(TourType::class)
                 ->findAll(),
-            ['list']
+            ['list'],
         );
     }
 
     #[Route('/{id}', name: 'show', methods: ['GET'])]
     public function show(TourType $tourType): JsonResponse
     {
-        return $this->jsonResponse(
-            $tourType,
-            ['list', 'details']
-        );
+        return $this->jsonResponse($tourType, ['list', 'details']);
     }
 
     #[Route('', name: 'create', methods: ['POST'])]
     public function create(Request $request): JsonResponse
     {
         try {
+            /** @var TourType $tourType */
             $tourType = $this->deserializeRequest(
                 TourType::class,
-                $request
+                $request,
             );
+
+            $this->entityManager->persist($tourType);
+            $this->entityManager->flush();
+
+            return $this->show($tourType);
         } catch (BadRequestHttpException $exception) {
             return $this->json(
                 ['error' => $exception->getMessage()],
-                400
+                400,
             );
         }
-
-        $this->entityManager->persist($tourType);
-        $this->entityManager->flush();
-
-        return $this->show($tourType);
     }
 
     #[Route('/{id}', name: 'update', methods: ['PUT', 'PATCH'])]
     public function update(
         Request $request,
-        TourType $tourType
+        TourType $tourType,
     ): JsonResponse {
         $this->deserializeRequest(
             TourType::class,
             $request,
             [
                 AbstractNormalizer::OBJECT_TO_POPULATE => $tourType,
-            ]
+            ],
         );
 
         $this->entityManager->flush();
