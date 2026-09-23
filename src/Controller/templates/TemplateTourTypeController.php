@@ -3,8 +3,8 @@
 namespace App\Controller\templates;
 
 use App\Controller\BaseApiController;
-use App\Entity\templates\TemplateCategory;
-use App\Entity\templates\TemplateTourType;
+use App\Entity\Templates\TemplateCategory;
+use App\Entity\Templates\TemplateTourType;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\JsonResponse;

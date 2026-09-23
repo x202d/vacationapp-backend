@@ -2,8 +2,8 @@
 
 namespace App\Controller\events;
 
-use App\Entity\events\EventItem;
-use App\Entity\events\EventCategory;
+use App\Entity\Events\EventItem;
+use App\Entity\Events\EventCategory;
 use App\Controller\BaseApiController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
