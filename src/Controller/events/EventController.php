@@ -2,10 +2,15 @@
 
 namespace App\Controller\events;
 
-use App\Entity\events\Event;
+use App\Entity\Events\Event;
 use App\Controller\BaseApiController;
+use App\DTO\Events\CreateEventRequest;
+use App\Entity\Templates\TemplateItem;
+use App\Entity\Templates\TemplateCategory;
+use App\Entity\Templates\TemplateTourType;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
+use Doctrine\Common\Collections\ArrayCollection;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Serializer\Normalizer\AbstractNormalizer;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
@@ -80,5 +85,78 @@ final class EventController extends BaseApiController
         $this->entityManager->flush();
 
         return $this->json(null, 204);
+    }
+
+    #[Route('/create-from-wizard', name: 'create_from_wizard', methods: ['POST'])]
+    public function createFromWizard(Request $request): JsonResponse
+    {
+        $em = $this->entityManager;
+        /** @var CreateEventRequest $data */
+        $data = $this->deserializeRequest(
+            CreateEventRequest::class,
+            $request,
+        );
+        /**
+         * load tour from db.
+         *
+         * @var TemplateTourType $loadedTour
+         */
+        $loadedTour = $em->getRepository(TemplateTourType::class)->findOneBy(['id' => $data->tourTypeId]);
+        if (!$loadedTour) {
+            throw new BadRequestHttpException('Invalid tour template');
+        }
+        /**
+         * filter categorie ids and load categories from db.
+         *
+         * @var ArrayCollection<TemplateCategory> $loadedCategories
+         */
+        $categoryIds = array_map(static fn ($category) => $category->categoryId, $data->categories);
+        $loadedCategories = new ArrayCollection($em->getRepository(TemplateCategory::class)->findBy(['id' => $categoryIds]));
+
+        /**
+         * filter categorie ids and load categories from db.
+         */
+        $itemsIdsToLoad = [];
+        // iterate over all provided categorys from DTO
+        foreach ($data->categories as $category) {
+            // read all itemIds from every categor
+            foreach ($category->itemIds as $itemId) {
+                // if the id of Item is currently not inside, add it to list
+                if (!isset($itemsIdsToLoad[$itemId])) {
+                    $itemsIdsToLoad[$itemId] = $itemId;
+                }
+            }
+        }
+        // now we have an array with all ids (unique) and load them from database
+        /**
+         * @var ArrayCollection<TemplateItem> $loadedItems
+         */
+        $loadedItems = new ArrayCollection($em->getRepository(TemplateItem::class)->findBy(['id' => $itemsIdsToLoad]));
+
+        // create Event entity tree
+        $event = $loadedTour->createEvent();
+        foreach ($data->categories as $category) {
+            /**
+             * @var TemplateCategory $cat
+             * @var TemplateCategory $categoryFromDB
+             */
+            $categoryFromDB = $loadedCategories->filter(fn ($cat) => $cat->getId() == $category->categoryId)->first();
+            $newCategory = $categoryFromDB->createEventCategory($event);
+
+            // read all itemIds from every category
+            foreach ($category->itemIds as $itemId) {
+                /**
+                 * @var TemplateItem $item
+                 * @var TemplateItem $itemFromDB
+                 */
+                $itemFromDB = $loadedItems->filter(fn ($item) => $item->getId() == $itemId)->first();
+                $newItem = $itemFromDB->createEventItem($newCategory);
+            }
+        }
+
+        $em->persist($event);
+        $em->flush();
+
+        return $this->jsonResponse($event, ['list']);
     }
 }

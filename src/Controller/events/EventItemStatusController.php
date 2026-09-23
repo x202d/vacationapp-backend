@@ -2,9 +2,9 @@
 
 namespace App\Controller\events;
 
-use App\Entity\events\EventItem;
+use App\Entity\Events\EventItem;
 use App\Controller\BaseApiController;
-use App\Entity\events\EventItemStatus;
+use App\Entity\Events\EventItemStatus;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\HttpFoundation\JsonResponse;

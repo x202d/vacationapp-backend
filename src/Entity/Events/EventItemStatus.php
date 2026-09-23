@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Entity\events;
+namespace App\Entity\Events;
 
 use DateTimeImmutable;
 use Symfony\Component\Uid\Uuid;

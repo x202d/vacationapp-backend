@@ -1,8 +1,9 @@
 <?php
 
-namespace App\Entity\templates;
+namespace App\Entity\Templates;
 
 use DateTimeImmutable;
+use App\Entity\Events\Event;
 use Symfony\Component\Uid\Uuid;
 use Doctrine\ORM\Mapping as ORM;
 use Doctrine\Common\Collections\Collection;
@@ -42,13 +43,20 @@ class TemplateTourType
         targetEntity: TemplateCategory::class,
         mappedBy: 'templateTourTypes',
     )]
-    #[Groups(['details'])]
+    #[Groups(['list'])]
     /** @var Collection<int, TemplateCategory> */
     private Collection $templateCategories;
+
+    /**
+     * @var Collection<int, Event>
+     */
+    #[ORM\OneToMany(targetEntity: Event::class, mappedBy: 'sourceTemplate')]
+    private Collection $events;
 
     public function __construct()
     {
         $this->templateCategories = new ArrayCollection();
+        $this->events = new ArrayCollection();
     }
 
     #[ORM\PrePersist]
@@ -151,5 +159,47 @@ class TemplateTourType
     public function getCategoriesCount(): int
     {
         return $this->templateCategories->count();
+    }
+
+    /**
+     * @return Collection<int, Event>
+     */
+    public function getEvents(): Collection
+    {
+        return $this->events;
+    }
+
+    public function addEvent(Event $event): static
+    {
+        if (!$this->events->contains($event)) {
+            $this->events->add($event);
+            $event->setSourceTemplate($this);
+        }
+
+        return $this;
+    }
+
+    public function removeEvent(Event $event): static
+    {
+        if ($this->events->removeElement($event)) {
+            // set the owning side to null (unless already changed)
+            if ($event->getSourceTemplate() === $this) {
+                $event->setSourceTemplate(null);
+            }
+        }
+
+        return $this;
+    }
+
+    public function createEvent(): Event
+    {
+        $event = new Event();
+        // source relation
+        $event->setSourceTemplate($this);
+        $this->addEvent($event);
+        // copy data
+        $event->setEventName($this->getName());
+
+        return $event;
     }
 }

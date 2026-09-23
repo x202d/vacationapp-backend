@@ -1,11 +1,12 @@
 <?php
 
-namespace App\Entity\events;
+namespace App\Entity\Events;
 
 use DateTimeImmutable;
 use DateTimeInterface;
 use Symfony\Component\Uid\Uuid;
 use Doctrine\ORM\Mapping as ORM;
+use App\Entity\Templates\TemplateTourType;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\Common\Collections\ArrayCollection;
 
@@ -42,8 +43,12 @@ class Event
         targetEntity: EventCategory::class,
         mappedBy: 'event',
         cascade: ['persist', 'remove'],
+        orphanRemoval: true,
     )]
     private Collection $categories;
+
+    #[ORM\ManyToOne(inversedBy: 'events')]
+    private ?TemplateTourType $sourceTemplate = null;
 
     public function __construct()
     {
@@ -159,6 +164,18 @@ class Event
     public function removeCategory(EventCategory $category): self
     {
         $this->categories->removeElement($category);
+
+        return $this;
+    }
+
+    public function getSourceTemplate(): ?TemplateTourType
+    {
+        return $this->sourceTemplate;
+    }
+
+    public function setSourceTemplate(?TemplateTourType $sourceTemplate): static
+    {
+        $this->sourceTemplate = $sourceTemplate;
 
         return $this;
     }

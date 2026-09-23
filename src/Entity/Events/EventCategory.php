@@ -1,10 +1,11 @@
 <?php
 
-namespace App\Entity\events;
+namespace App\Entity\Events;
 
 use DateTimeImmutable;
 use Symfony\Component\Uid\Uuid;
 use Doctrine\ORM\Mapping as ORM;
+use App\Entity\Templates\TemplateCategory;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\Common\Collections\ArrayCollection;
 
@@ -50,6 +51,9 @@ class EventCategory
     )]
     /** @var Collection<EventItem> $items */
     private Collection $items;
+
+    #[ORM\ManyToOne]
+    private ?TemplateCategory $sourceTemplate = null;
 
     public function __construct()
     {
@@ -153,6 +157,18 @@ class EventCategory
     public function removeItem(EventItem $item): self
     {
         $this->items->removeElement($item);
+
+        return $this;
+    }
+
+    public function getSourceTemplate(): ?TemplateCategory
+    {
+        return $this->sourceTemplate;
+    }
+
+    public function setSourceTemplate(?TemplateCategory $sourceTemplate): static
+    {
+        $this->sourceTemplate = $sourceTemplate;
 
         return $this;
     }

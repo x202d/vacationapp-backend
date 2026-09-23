@@ -1,10 +1,12 @@
 <?php
 
-namespace App\Entity\templates;
+namespace App\Entity\Templates;
 
 use DateTimeImmutable;
+use App\Entity\Events\Event;
 use Symfony\Component\Uid\Uuid;
 use Doctrine\ORM\Mapping as ORM;
+use App\Entity\Events\EventCategory;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\Common\Collections\ArrayCollection;
 use Symfony\Component\Serializer\Attribute\Groups;
@@ -199,5 +201,19 @@ class TemplateCategory
     public function getToursCount(): int
     {
         return $this->templateTourTypes->count();
+    }
+
+    public function createEventCategory(Event $event): EventCategory
+    {
+        $eventCategory = new EventCategory();
+        // relations
+        $eventCategory->setSourceTemplate($this);
+        $event->addCategory($eventCategory);
+        // data
+        $eventCategory->setName($this->getName());
+        $eventCategory->setDescription($this->getDescription());
+        $eventCategory->setSortOrder($this->getSortOrder());
+
+        return $eventCategory;
     }
 }
