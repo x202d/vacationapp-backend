@@ -9,6 +9,7 @@ use Doctrine\ORM\Mapping as ORM;
 use App\Entity\Templates\TemplateTourType;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\Common\Collections\ArrayCollection;
+use Symfony\Component\Serializer\Attribute\Groups;
 
 #[ORM\Entity]
 #[ORM\HasLifecycleCallbacks]
@@ -16,27 +17,35 @@ class Event
 {
     #[ORM\Id]
     #[ORM\Column(type: 'uuid', nullable: false)]
+    #[Groups('list')]
     private ?Uuid $id = null;
 
     #[ORM\Column(name: 'event_name', type: 'string', length: 200)]
+    #[Groups('list')]
     private string $eventName;
 
     #[ORM\Column(name: 'start_date', type: 'date', nullable: true)]
+    #[Groups('list')]
     private ?DateTimeInterface $startDate = null;
 
     #[ORM\Column(name: 'end_date', type: 'date', nullable: true)]
+    #[Groups('list')]
     private ?DateTimeInterface $endDate = null;
 
     #[ORM\Column(type: 'string', length: 200, nullable: true)]
+    #[Groups('list')]
     private ?string $location = null;
 
     #[ORM\Column(type: 'text', nullable: true)]
+    #[Groups('list')]
     private ?string $notes = null;
 
     #[ORM\Column(name: 'created_at', type: 'datetime_immutable')]
+    #[Groups('list')]
     private DateTimeImmutable $createdAt;
 
     #[ORM\Column(name: 'updated_at', type: 'datetime_immutable', nullable: true)]
+    #[Groups('list')]
     private ?DateTimeImmutable $updatedAt = null;
 
     #[ORM\OneToMany(
@@ -45,6 +54,7 @@ class Event
         cascade: ['persist', 'remove'],
         orphanRemoval: true,
     )]
+    #[Groups('list')]
     private Collection $categories;
 
     #[ORM\ManyToOne(inversedBy: 'events')]

@@ -7,26 +7,25 @@ use App\Entity\Events\EventCategory;
 use App\Controller\BaseApiController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Serializer\Normalizer\AbstractNormalizer;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 
-#[Route('/api/event-items', name: 'event_item_')]
+#[Route('/api/events/{id}/categories/{categoryId}/items', name: 'event_item_')]
 final class EventItemController extends BaseApiController
 {
     #[Route('', name: 'index', methods: ['GET'])]
-    public function index(): JsonResponse
+    public function index(#[MapEntity(mapping: ['categoryId' => 'id'])] EventCategory $eventCategory): JsonResponse
     {
         return $this->jsonResponse(
-            $this->entityManager
-                ->getRepository(EventItem::class)
-                ->findAll(),
+            $eventCategory->getItems(),
             ['list'],
         );
     }
 
-    #[Route('/{id}', name: 'show', methods: ['GET'])]
-    public function show(EventItem $eventItem): JsonResponse
+    #[Route('/{itemId}', name: 'show', methods: ['GET'])]
+    public function show(#[MapEntity(mapping: ['itemId' => 'id'])] EventItem $eventItem): JsonResponse
     {
         return $this->jsonResponse(
             $eventItem,
@@ -35,7 +34,7 @@ final class EventItemController extends BaseApiController
     }
 
     #[Route('', name: 'create', methods: ['POST'])]
-    public function create(Request $request): JsonResponse
+    public function create(Request $request, #[MapEntity(mapping: ['categoryId' => 'id'])] EventCategory $eventCategory): JsonResponse
     {
         try {
             /** @var EventItem $eventItem */
@@ -47,6 +46,7 @@ final class EventItemController extends BaseApiController
                 ],
             );
 
+            $eventCategory->addItem($eventItem);
             $this->entityManager->persist($eventItem);
             $this->entityManager->flush();
 
@@ -59,10 +59,10 @@ final class EventItemController extends BaseApiController
         }
     }
 
-    #[Route('/{id}', name: 'update', methods: ['PUT', 'PATCH'])]
+    #[Route('/{itemId}', name: 'update', methods: ['PUT', 'PATCH'])]
     public function update(
         Request $request,
-        EventItem $eventItem,
+        #[MapEntity(mapping: ['itemId' => 'id'])] EventItem $eventItem,
     ): JsonResponse {
         $this->deserializeRequestWithRelations(
             EventItem::class,
@@ -80,8 +80,8 @@ final class EventItemController extends BaseApiController
         return $this->show($eventItem);
     }
 
-    #[Route('/{id}', name: 'delete', methods: ['DELETE'])]
-    public function delete(EventItem $eventItem): JsonResponse
+    #[Route('/{itemId}', name: 'delete', methods: ['DELETE'])]
+    public function delete(#[MapEntity(mapping: ['itemId' => 'id'])] EventItem $eventItem): JsonResponse
     {
         $this->entityManager->remove($eventItem);
         $this->entityManager->flush();
