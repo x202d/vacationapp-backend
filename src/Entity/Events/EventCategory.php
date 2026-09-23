@@ -8,6 +8,7 @@ use Doctrine\ORM\Mapping as ORM;
 use App\Entity\Templates\TemplateCategory;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\Common\Collections\ArrayCollection;
+use Symfony\Component\Serializer\Attribute\Groups;
 
 #[ORM\Entity]
 #[ORM\HasLifecycleCallbacks]
@@ -15,6 +16,7 @@ class EventCategory
 {
     #[ORM\Id]
     #[ORM\Column(type: 'uuid', nullable: false)]
+    #[Groups('list')]
     private ?Uuid $id = null;
 
     #[ORM\ManyToOne(
@@ -29,18 +31,23 @@ class EventCategory
     private Event $event;
 
     #[ORM\Column(type: 'string', length: 160)]
+    #[Groups('list')]
     private string $name;
 
     #[ORM\Column(type: 'text', nullable: true)]
+    #[Groups('list')]
     private ?string $description = null;
 
     #[ORM\Column(name: 'sort_order', type: 'integer')]
+    #[Groups('list')]
     private int $sortOrder = 0;
 
     #[ORM\Column(name: 'created_at', type: 'datetime_immutable')]
+    #[Groups('list')]
     private DateTimeImmutable $createdAt;
 
     #[ORM\Column(name: 'updated_at', type: 'datetime_immutable', nullable: true)]
+    #[Groups('list')]
     private ?DateTimeImmutable $updatedAt = null;
 
     #[ORM\OneToMany(
@@ -49,6 +56,7 @@ class EventCategory
         cascade: ['persist', 'remove'],
         orphanRemoval: true,
     )]
+    #[Groups('list')]
     /** @var Collection<EventItem> $items */
     private Collection $items;
 
