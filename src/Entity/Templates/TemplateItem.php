@@ -25,7 +25,6 @@ class TemplateItem
         targetEntity: TemplateCategory::class,
         mappedBy: 'items',
     )]
-    #[Groups(['details'])]
     /** @var Collection<int, TemplateCategory>|ArrayCollection<int, TemplateCategory> $categories */
     private Collection $categories;
 
