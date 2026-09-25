@@ -1,109 +1,162 @@
-include:
-  - local: '.gitlab-ci-staging.yml'
-
 stages:
-  - build
-  - test
-  - quality
+    - test
+    - build
+
+default:
+    interruptible: true
 
 variables:
-  APP_ENV: test
-  DATABASE_URL: mysql://app:app@mysql:3306/vacation_app_test?serverVersion=8.0.32&charset=utf8mb4
-  MYSQL_DATABASE: vacation_app_test
-  MYSQL_USER: app
-  MYSQL_PASSWORD: app
-  MYSQL_ROOT_PASSWORD: root
-  MYSQL_ROOT_HOST: "%"
+    COMPOSER_CACHE_DIR: "$CI_PROJECT_DIR/.composer-cache"
 
 cache:
-  paths:
-    - vendor/
-    - ~/.composer/cache/
-
-.default_php: &default_php
-  image: php:8.2-cli
-  before_script:
-    - apt-get update -qq
-    - apt-get install -y -qq git unzip libzip-dev default-mysql-client
-    - docker-php-ext-install pdo_mysql zip
-    - curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
-    - composer install --no-interaction --prefer-dist --no-progress
-    - cp .env .env.local
-    - php bin/console cache:clear --env=test
-
-.wait_for_mysql: &wait_for_mysql |
-  echo 'Waiting for MySQL to become ready...'
-  for i in $(seq 1 60); do
-    if mysqladmin ping -h mysql -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" --protocol=TCP --silent >/dev/null 2>&1; then
-      echo 'MySQL is ready.'
-      exit 0
-    fi
-    echo "MySQL not ready yet (attempt $i/120)"
-    sleep 2
-  done
-  echo 'MySQL did not become ready in time'
-  exit 0
-
-composer_validation:
-  <<: *default_php
-  stage: build
-  script:
-    - composer validate --no-check-publish
-
-phpunit_tests:
-  <<: *default_php
-  stage: test
-  services:
-    - name: mysql:5.7
-      alias: mysql
-      variables:
-        MYSQL_DATABASE: vacation_app_test
-        MYSQL_USER: app
-        MYSQL_PASSWORD: app
-        MYSQL_ROOT_PASSWORD: root
-        MYSQL_ROOT_HOST: "%"
-  script:
-    - *wait_for_mysql
-    - php bin/console doctrine:database:create --if-not-exists --env=test
-    - php bin/console doctrine:schema:update --force --env=test
-    - php bin/phpunit --coverage-text --coverage-clover coverage.xml
-  artifacts:
-    when: on_success
+    key:
+        files:
+            - composer.lock
     paths:
-      - coverage.xml
-    reports:
-      coverage_report:
-        coverage_format: cobertura
-        path: coverage.xml
+        - .composer-cache/
 
-phpstan_analysis:
-  <<: *default_php
-  stage: quality
-  script:
-    - php -d memory_limit=1G vendor/bin/phpstan analyse -c phpstan.dist.neon --no-progress --memory-limit=1G
+.php:
+    image: php:8.2-cli
 
-symfony_checks:
-  <<: *default_php
-  stage: quality
-  services:
-    - name: mysql:5.7
-      alias: mysql
-      variables:
-        MYSQL_DATABASE: vacation_app_test
-        MYSQL_USER: app
-        MYSQL_PASSWORD: app
+    before_script:
+        - apt-get update
+        - apt-get install -y git unzip libicu-dev libzip-dev libonig-dev libxml2-dev
+        - docker-php-ext-install intl pdo_mysql zip
+        - php -v
+        - php -m
+        - cp .env .env.local 2>/dev/null || true
+        - composer install --prefer-dist --no-interaction --no-progress --optimize-autoloader
+
+composer:
+    stage: test
+    extends: .php
+
+    script:
+        - composer validate --strict
+        - composer check-platform-reqs
+
+php-lint:
+    stage: test
+    extends: .php
+
+    script:
+        - composer lint:php
+
+cs-check:
+    stage: test
+    extends: .php
+
+    script:
+        - composer cs-check
+
+phpstan:
+    stage: test
+    extends: .php
+
+    script:
+        - composer phpstan
+
+doctrine:
+    stage: test
+    extends: .php
+
+    script:
+        - php bin/console doctrine:schema:validate --skip-sync
+
+phpunit:
+    stage: test
+    extends: .php
+
+    services:
+        -   name: mysql:8.4
+            alias: mysql
+
+    variables:
+        MYSQL_DATABASE: vacation_test
+        MYSQL_USER: vacation
+        MYSQL_PASSWORD: vacation
         MYSQL_ROOT_PASSWORD: root
-        MYSQL_ROOT_HOST: "%"
-  script:
-    - *wait_for_mysql
-    - php bin/console doctrine:database:create --if-not-exists --env=test
-    - php bin/console doctrine:schema:update --force --env=test
-    - php -l src/Controller/BaseApiController.php
-    - php -l src/Controller/CategoryController.php
-    - php -l src/Controller/ItemController.php
-    - php -l src/Entity/Category.php
-    - php -l src/Entity/Item.php
-    - php bin/console lint:container --env=test
-    - php bin/console doctrine:schema:validate --env=test
-    - php bin/console app:seed-demo-data --env=test
 
+        DATABASE_URL: "mysql://vacation:vacation@mysql:3306/vacation_test?serverVersion=8.4&charset=utf8mb4"
+
+    script:
+        - |
+            until php -r '
+                try {
+                    $pdo = new PDO(
+                        "mysql:host=mysql;dbname=vacation_test",
+                        "vacation",
+                        "vacation"
+                    );
+                    exit(0);
+                } catch (PDOException $e) {
+                    exit(1);
+                }
+            '; do
+                echo "Waiting for MySQL..."
+                sleep 2
+            done
+
+        - php bin/console doctrine:database:create --if-not-exists --env=test
+        - php bin/console doctrine:migrations:migrate --no-interaction --env=test
+        - composer phpunit
+
+docker-build:
+    stage: build
+    image: docker:27-cli
+
+    services:
+        -   name: docker:27-dind
+            alias: docker
+            command:
+                - "--tls=false"
+
+    variables:
+        DOCKER_HOST: tcp://docker:2375
+        DOCKER_TLS_CERTDIR: ""
+
+    needs:
+        -   job: composer
+            artifacts: false
+        -   job: php-lint
+            artifacts: false
+        -   job: cs-check
+            artifacts: false
+        -   job: phpstan
+            artifacts: false
+        -   job: doctrine
+            artifacts: false
+        -   job: phpunit
+            artifacts: false
+
+    before_script:
+        - until docker info; do echo "Waiting for Docker daemon..."; sleep 2; done
+        - docker login
+            --username "$CI_REGISTRY_USER"
+            --password "$CI_REGISTRY_PASSWORD"
+            "$CI_REGISTRY"
+
+    script:
+        - |
+            if [ -n "$CI_COMMIT_TAG" ]; then
+                echo "Building Docker image with tag: $CI_COMMIT_TAG"
+
+                docker build --pull \
+                    --tag "$CI_REGISTRY_IMAGE:$CI_COMMIT_TAG" \
+                    .
+
+                docker push "$CI_REGISTRY_IMAGE:$CI_COMMIT_TAG"
+
+            elif [ "$CI_COMMIT_BRANCH" = "dev" ]; then
+                echo "Building Docker image with tag: latest"
+
+                docker build --pull \
+                    --tag "$CI_REGISTRY_IMAGE:latest" \
+                    .
+
+                docker push "$CI_REGISTRY_IMAGE:latest"
+            fi
+
+    rules:
+        -   if: '$CI_COMMIT_TAG'
+        -   if: '$CI_COMMIT_BRANCH == "dev"'
