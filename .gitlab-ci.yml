@@ -22,9 +22,18 @@ cache:
         - apt-get update
         - apt-get install -y git unzip libicu-dev libzip-dev libonig-dev libxml2-dev
         - docker-php-ext-install intl pdo_mysql zip
+
+        # Composer
+        - curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
+
         - php -v
         - composer --version
-        - composer install --prefer-dist --no-interaction --no-progress --optimize-autoloader
+
+        - composer install
+          --prefer-dist
+          --no-interaction
+          --no-progress
+          --optimize-autoloader
 
 composer:
     stage: test
