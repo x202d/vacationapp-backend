@@ -20,18 +20,13 @@ return (new Config())
     ->setRules([
         '@Symfony' => true,
 
-        /*
-         * PHP
-         */
-        'declare_strict_types' => false,
-        'fully_qualified_strict_types' => false,
         'array_syntax' => [
             'syntax' => 'short',
         ],
 
-        /*
-         * Imports
-         */
+        'declare_strict_types' => false,
+        'fully_qualified_strict_types' => false,
+
         'ordered_imports' => [
             'sort_algorithm' => 'length',
             'imports_order' => [
@@ -40,20 +35,18 @@ return (new Config())
                 'const',
             ],
         ],
+
         'global_namespace_import' => [
             'import_classes' => true,
         ],
+
         'no_unused_imports' => true,
 
-        /*
-         * Modern PHP
-         */
         'modernize_strpos' => false,
+        'strict_comparison' => false,
+
         'nullable_type_declaration_for_default_null_value' => true,
 
-        /*
-         * Arrays / Syntax
-         */
         'trailing_comma_in_multiline' => [
             'elements' => [
                 'arrays',
@@ -62,18 +55,13 @@ return (new Config())
             ],
         ],
 
-        /*
-         * PHPDoc
-         */
         'phpdoc_trim' => true,
         'phpdoc_types' => true,
         'phpdoc_var_without_name' => false,
         'phpdoc_no_useless_inheritdoc' => true,
 
-        /*
-         * Classes
-         */
         'ordered_class_elements' => true,
+
         'class_attributes_separation' => [
             'elements' => [
                 'const' => 'one',
@@ -82,14 +70,6 @@ return (new Config())
             ],
         ],
 
-        /*
-         * Strings
-         */
         'single_quote' => true,
-
-        /*
-         * Comparisons
-         */
-        'strict_comparison' => false,
     ])
     ->setFinder($finder);

@@ -1,29 +1,45 @@
-FROM php:8.2-fpm-alpine
+FROM php:8.2-fpm
 
-WORKDIR /var/www/app
+WORKDIR /var/www/html
 
-RUN apk add --no-cache \
-    bash \
-    git \
-    unzip \
-    libzip-dev \
-    icu-dev \
-    oniguruma-dev \
-    libpng-dev \
-    libxml2-dev \
-    $PHPIZE_DEPS \
-    && docker-php-ext-configure zip \
-    && docker-php-ext-install pdo_mysql zip intl opcache \
-    && curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
+# Systemabhängigkeiten
+RUN apt-get update \
+    && apt-get install -y \
+        git \
+        unzip \
+        libicu-dev \
+        libzip-dev \
+        libonig-dev \
+        libxml2-dev \
+    && docker-php-ext-install \
+        intl \
+        pdo_mysql \
+        zip \
+        opcache \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
 
-COPY composer.json composer.lock* ./
-RUN composer install --no-interaction --prefer-dist --no-progress --no-scripts --no-autoloader
+# Composer
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
+# Zuerst nur Composer-Dateien kopieren,
+# damit Docker den Dependency-Layer cachen kann
+COPY composer.json composer.lock ./
+
+RUN composer install \
+    --no-interaction \
+    --no-progress \
+    --prefer-dist \
+    --optimize-autoloader
+
+# Anwendung kopieren
 COPY . .
 
-RUN composer dump-autoload --optimize --no-interaction \
-    && php bin/console cache:clear --env=prod --no-debug \
-    && chown -R www-data:www-data var public
+# Symfony Cache-Verzeichnis
+RUN mkdir -p var/cache var/log \
+    && chown -R www-data:www-data var
+
+USER www-data
 
 EXPOSE 9000
 

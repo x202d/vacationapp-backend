@@ -1,4 +1,6 @@
 {
+    "name": "tuemmler/vacation-app",
+    "description": "Vacation planning application",
     "type": "project",
     "license": "proprietary",
     "minimum-stability": "stable",
@@ -7,12 +9,12 @@
         "php": ">=8.2",
         "ext-ctype": "*",
         "ext-iconv": "*",
-        "doctrine/doctrine-bundle": "^2.19",
+        "doctrine/doctrine-bundle": "^2.19.1",
         "doctrine/doctrine-migrations-bundle": "^3.7",
-        "doctrine/orm": "^3.6",
+        "doctrine/orm": "^3.7.2",
         "nelmio/cors-bundle": "^2.6",
         "phpdocumentor/reflection-docblock": "^6.0",
-        "phpstan/phpdoc-parser": "^2.3",
+        "phpstan/phpdoc-parser": "^2.3.5",
         "symfony/console": "7.4.*",
         "symfony/doctrine-bridge": "7.4.*",
         "symfony/dotenv": "7.4.*",
@@ -67,12 +69,21 @@
         "post-update-cmd": [
             "@auto-scripts"
         ],
-        "phpstan": "phpstan analyse",
+        "lint": [
+            "@lint:php",
+            "@lint:composer"
+        ],
+        "lint:php": "find src tests -type f -name \"*.php\" -print0 | xargs -0 -n1 php -l",
+        "lint:composer": "composer validate --strict",
         "cs-fix": "php-cs-fixer fix",
         "cs-check": "php-cs-fixer fix --dry-run --diff",
+        "phpstan": "phpstan analyse",
+        "phpunit": "phpunit",
         "check": [
+            "@lint",
             "@cs-check",
-            "@phpstan"
+            "@phpstan",
+            "@phpunit"
         ]
     },
     "conflict": {
@@ -85,14 +96,14 @@
         }
     },
     "require-dev": {
-        "friendsofphp/php-cs-fixer": "^3.95",
+        "friendsofphp/php-cs-fixer": "^3.95.27",
         "phpstan/extension-installer": "^1.4",
-        "phpstan/phpstan": "^2.2",
+        "phpstan/phpstan": "^2.2.16",
         "phpstan/phpstan-doctrine": "^2.0",
         "phpstan/phpstan-symfony": "^2.0",
         "phpunit/phpunit": "^11.5",
         "symfony/maker-bundle": "^1.68",
-        "symfony/phpunit-bridge": "^8.1",
+        "symfony/phpunit-bridge": "^8.1.6",
         "symfony/stopwatch": "7.4.*",
         "symfony/var-dumper": "7.4.*",
         "symfony/web-profiler-bundle": "7.4.*"
