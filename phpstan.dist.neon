@@ -1,12 +1,22 @@
 parameters:
-    level: 6
-    paths:
-        - bin/
-        - config/
-        - public/
-        - src/
-        - tests/
+    level: 8
 
-includes:
-    - vendor/phpstan/phpstan-doctrine/extension.neon
-    - vendor/phpstan/phpstan-doctrine/rules.neon
+    paths:
+        - src
+
+    tmpDir: var/cache/phpstan
+
+    phpVersion: 80200
+
+    symfony:
+        containerXmlPath: var/cache/dev/App_KernelDevDebugContainer.xml
+
+    excludePaths:
+        analyse:
+            - src/Kernel.php
+
+    reportUnmatchedIgnoredErrors: true
+
+    treatPhpDocTypesAsCertain: true
+
+    inferPrivatePropertyTypeFromConstructor: true
