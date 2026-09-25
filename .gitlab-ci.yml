@@ -23,8 +23,7 @@ cache:
         - apt-get install -y git unzip libicu-dev libzip-dev libonig-dev libxml2-dev
         - docker-php-ext-install intl pdo_mysql zip
         - php -v
-        - php -m
-        - cp .env .env.local 2>/dev/null || true
+        - composer --version
         - composer install --prefer-dist --no-interaction --no-progress --optimize-autoloader
 
 composer:
@@ -76,14 +75,13 @@ phpunit:
         MYSQL_USER: vacation
         MYSQL_PASSWORD: vacation
         MYSQL_ROOT_PASSWORD: root
-
         DATABASE_URL: "mysql://vacation:vacation@mysql:3306/vacation_test?serverVersion=8.4&charset=utf8mb4"
 
     script:
         - |
             until php -r '
                 try {
-                    $pdo = new PDO(
+                    new PDO(
                         "mysql:host=mysql;dbname=vacation_test",
                         "vacation",
                         "vacation"
