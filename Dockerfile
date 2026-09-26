@@ -2,7 +2,7 @@ FROM php:8.2-fpm
 
 WORKDIR /var/www/html
 
-# Systemabhängigkeiten
+# Systemabhängigkeiten + Nginx installieren
 RUN apt-get update \
     && apt-get install -y \
         git \
@@ -11,6 +11,7 @@ RUN apt-get update \
         libzip-dev \
         libonig-dev \
         libxml2-dev \
+        nginx \
     && docker-php-ext-install \
         intl \
         pdo_mysql \
@@ -19,11 +20,14 @@ RUN apt-get update \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
+# Nginx-Konfiguration für reines API-Backend einrichten
+COPY docker/nginx.conf /etc/nginx/sites-available/default
+RUN ln -sf /etc/nginx/sites-available/default /etc/nginx/sites-enabled/default \
+    && rm -f /etc/nginx/sites-enabled/default
+
 # Composer
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
-# Zuerst nur Composer-Dateien kopieren,
-# damit Docker den Dependency-Layer cachen kann
 COPY . .
 
 RUN composer install \
@@ -36,13 +40,10 @@ RUN composer install \
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN chmod +x /usr/local/bin/entrypoint.sh
 
-# Symfony Cache-Verzeichnis
+# Berechtigungen für Cache, Logs setzen
 RUN mkdir -p var/cache var/log \
-    && chown -R www-data:www-data var
+    && chown -R www-data:www-data var /var/log/nginx /var/lib/nginx /var/www/html
 
-USER www-data
-
-EXPOSE 9000
+EXPOSE 80
 
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
-CMD ["php-fpm"]
