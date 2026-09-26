@@ -97,7 +97,7 @@ phpunit:
         MYSQL_USER: vacation
         MYSQL_PASSWORD: vacation
         MYSQL_ROOT_PASSWORD: root
-        DATABASE_URL: "mysql://vacation:vacation@mysql:3306/vacation_test?serverVersion=8.4&charset=utf8mb4"
+        DATABASE_URL: "mysql://root:root@mysql:3306/vacation_test?serverVersion=8.4&charset=utf8mb4"
 
     script:
         - |
