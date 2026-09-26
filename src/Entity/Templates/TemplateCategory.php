@@ -20,12 +20,12 @@ class TemplateCategory
     #[Groups('list')]
     private ?Uuid $id = null;
 
+    /** @var Collection<int, TemplateTourType> $templateTourTypes */
     #[ORM\ManyToMany(
         targetEntity: TemplateTourType::class,
         inversedBy: 'templateCategories',
     )]
     #[ORM\JoinTable(name: 'template_tour_type_category')]
-    /** @var Collection<int, TemplateTourType> */
     private Collection $templateTourTypes;
 
     #[ORM\Column(type: 'string', length: 160)]
@@ -48,13 +48,13 @@ class TemplateCategory
     #[Groups('list')]
     private ?DateTimeImmutable $updatedAt = null;
 
+    /** @var Collection<int, TemplateItem> */
     #[ORM\ManyToMany(
         targetEntity: TemplateItem::class,
         inversedBy: 'categories',
     )]
     #[ORM\JoinTable(name: 'template_category_item')]
     #[Groups(['list'])]
-    /** @var Collection<int, TemplateItem> */
     private Collection $items;
 
     public function __construct()

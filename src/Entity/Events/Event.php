@@ -48,6 +48,9 @@ class Event
     #[Groups('list')]
     private ?DateTimeImmutable $updatedAt = null;
 
+    /**
+     * @var Collection<int, EventCategory>
+     */
     #[ORM\OneToMany(
         targetEntity: EventCategory::class,
         mappedBy: 'event',

@@ -11,10 +11,10 @@ final class CategoryRequest
         #[Assert\Uuid]
         public string $categoryId,
 
+        /** @var list<string> $itemIds */
         #[Assert\All([
             new Assert\Uuid(),
         ])]
-        /** @var array<string> $itemIds */
         public array $itemIds,
     ) {
     }

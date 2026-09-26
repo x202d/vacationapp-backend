@@ -39,12 +39,12 @@ class TemplateTourType
     #[Groups('list')]
     private ?DateTimeImmutable $updatedAt = null;
 
+    /** @var Collection<int, TemplateCategory> $templateCategories */
     #[ORM\ManyToMany(
         targetEntity: TemplateCategory::class,
         mappedBy: 'templateTourTypes',
     )]
     #[Groups(['list'])]
-    /** @var Collection<int, TemplateCategory> */
     private Collection $templateCategories;
 
     /**

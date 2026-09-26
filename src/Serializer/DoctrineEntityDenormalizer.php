@@ -3,6 +3,8 @@
 namespace App\Serializer;
 
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Exception\ORMException;
+use Doctrine\ORM\OptimisticLockException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Serializer\Normalizer\DenormalizerInterface;
 
@@ -13,6 +15,12 @@ class DoctrineEntityDenormalizer implements DenormalizerInterface
     ) {
     }
 
+    /**
+     * @param class-string<object> $type
+     *
+     * @throws ORMException
+     * @throws OptimisticLockException
+     */
     public function denormalize(mixed $data, string $type, ?string $format = null, array $context = []): object
     {
         // Holt die ID, egal ob als Zahl/String (`"category": 3`) oder Objekt (`"category": {"id": 3}`)
@@ -21,7 +29,6 @@ class DoctrineEntityDenormalizer implements DenormalizerInterface
         if (!$id) {
             throw new NotFoundHttpException("Keine ID für Entity vom Typ {$type} angegeben.");
         }
-
         $entity = $this->entityManager->find($type, $id);
 
         if (!$entity) {

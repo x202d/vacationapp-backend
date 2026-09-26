@@ -21,11 +21,16 @@ abstract class BaseApiController extends AbstractController
     ) {
     }
 
+    /**
+     * @param array<string, mixed> $context
+     *
+     * @throws JsonException
+     */
     protected function deserializeRequest(
         string $class,
         Request $request,
         array $context = [],
-    ): object|array {
+    ): object {
         try {
             $data = $this->serializer->denormalize(
                 json_decode(
@@ -38,7 +43,7 @@ abstract class BaseApiController extends AbstractController
                 'json',
                 $context,
             );
-        } catch (JsonException|Throwable $exception) {
+        } catch (Throwable $exception) {
             if ($exception instanceof BadRequestHttpException) {
                 throw $exception;
             }
@@ -53,18 +58,15 @@ abstract class BaseApiController extends AbstractController
     }
 
     /**
-     * Deserialisiert eine Entity und löst Relations anhand ihrer UUID auf.
+     * @template T of object
      *
-     * Beispiel:
+     * @param class-string<T>                     $class
+     * @param array<string, class-string<object>> $relations
+     * @param array<string, mixed>                $context
      *
-     * {
-     *     "name": "Packliste",
-     *     "tourType": "01994f2e-..."
-     * }
+     * @return T
      *
-     * $relations = [
-     *     'tourType' => TourType::class,
-     * ];
+     * @throws JsonException
      */
     protected function deserializeRequestWithRelations(
         string $class,
@@ -86,7 +88,7 @@ abstract class BaseApiController extends AbstractController
         if (!is_array($data)) {
             throw new BadRequestHttpException('Request body must contain a JSON object.');
         }
-
+        /** @var class-string<object> $relationClass */
         foreach ($relations as $property => $relationClass) {
             if (!array_key_exists($property, $data)) {
                 continue;
@@ -147,6 +149,9 @@ abstract class BaseApiController extends AbstractController
         throw new BadRequestHttpException(json_encode($messages, JSON_THROW_ON_ERROR));
     }
 
+    /**
+     * @param array<int, string> $groups
+     */
     protected function jsonResponse(
         mixed $data,
         array $groups = [],

@@ -50,6 +50,7 @@ class EventCategory
     #[Groups('list')]
     private ?DateTimeImmutable $updatedAt = null;
 
+    /** @var Collection<int, EventItem> $items */
     #[ORM\OneToMany(
         targetEntity: EventItem::class,
         mappedBy: 'eventCategory',
@@ -57,7 +58,6 @@ class EventCategory
         orphanRemoval: true,
     )]
     #[Groups('list')]
-    /** @var Collection<EventItem> $items */
     private Collection $items;
 
     #[ORM\ManyToOne]

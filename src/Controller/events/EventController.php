@@ -8,6 +8,7 @@ use App\DTO\Events\CreateEventRequest;
 use App\Entity\Templates\TemplateItem;
 use App\Entity\Templates\TemplateCategory;
 use App\Entity\Templates\TemplateTourType;
+use Doctrine\Common\Collections\Collection;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -99,18 +100,21 @@ final class EventController extends BaseApiController
         /**
          * load tour from db.
          *
-         * @var TemplateTourType $loadedTour
+         * @var ?TemplateTourType $loadedTour
          */
         $loadedTour = $em->getRepository(TemplateTourType::class)->findOneBy(['id' => $data->tourTypeId]);
-        if (!$loadedTour) {
+        if (!is_object($loadedTour)) {
             throw new BadRequestHttpException('Invalid tour template');
         }
         /**
          * filter categorie ids and load categories from db.
          *
-         * @var ArrayCollection<TemplateCategory> $loadedCategories
+         * @var array<string> $categoryIds
          */
         $categoryIds = array_map(static fn ($category) => $category->categoryId, $data->categories);
+        /**
+         * @var Collection<int, TemplateCategory> $loadedCategories
+         */
         $loadedCategories = new ArrayCollection($em->getRepository(TemplateCategory::class)->findBy(['id' => $categoryIds]));
 
         /**
@@ -129,7 +133,7 @@ final class EventController extends BaseApiController
         }
         // now we have an array with all ids (unique) and load them from database
         /**
-         * @var ArrayCollection<TemplateItem> $loadedItems
+         * @var Collection<int, TemplateItem> $loadedItems
          */
         $loadedItems = new ArrayCollection($em->getRepository(TemplateItem::class)->findBy(['id' => $itemsIdsToLoad]));
 
@@ -137,7 +141,6 @@ final class EventController extends BaseApiController
         $event = $loadedTour->createEvent();
         foreach ($data->categories as $category) {
             /**
-             * @var TemplateCategory $cat
              * @var TemplateCategory $categoryFromDB
              */
             $categoryFromDB = $loadedCategories->filter(fn ($cat) => $cat->getId() == $category->categoryId)->first();
@@ -146,7 +149,6 @@ final class EventController extends BaseApiController
             // read all itemIds from every category
             foreach ($category->itemIds as $itemId) {
                 /**
-                 * @var TemplateItem $item
                  * @var TemplateItem $itemFromDB
                  */
                 $itemFromDB = $loadedItems->filter(fn ($item) => $item->getId() == $itemId)->first();

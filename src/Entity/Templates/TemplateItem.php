@@ -21,11 +21,11 @@ class TemplateItem
     #[Groups('list')]
     private ?Uuid $id = null;
 
+    /** @var Collection<int, TemplateCategory> $categories */
     #[ORM\ManyToMany(
         targetEntity: TemplateCategory::class,
         mappedBy: 'items',
     )]
-    /** @var Collection<int, TemplateCategory>|ArrayCollection<int, TemplateCategory> $categories */
     private Collection $categories;
 
     #[ORM\Column(name: 'item_type', type: 'string', length: 40)]
