@@ -105,8 +105,8 @@ phpunit:
                 try {
                 new PDO(
                 "mysql:host=mysql;dbname=vacation_test",
-                "vacation",
-                "vacation"
+                "root",
+                "root"
                 );
                 exit(0);
             } catch (PDOException $e) {
