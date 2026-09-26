@@ -24,16 +24,13 @@ COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 # Zuerst nur Composer-Dateien kopieren,
 # damit Docker den Dependency-Layer cachen kann
-COPY composer.json composer.lock ./
+COPY . .
 
 RUN composer install \
     --no-interaction \
     --no-progress \
     --prefer-dist \
     --optimize-autoloader
-
-# Anwendung kopieren
-COPY . .
 
 # Symfony Cache-Verzeichnis
 RUN mkdir -p var/cache var/log \
