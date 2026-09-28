@@ -2,11 +2,11 @@
 .gitignore
 .idea
 .vscode
+data
 
 vendor/
 var/
 
-.env
 .env.local
 .env.*.local
 
