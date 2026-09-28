@@ -4,8 +4,6 @@ services:
         image: mysql:8.4
         container_name: vacation-db
         restart: unless-stopped
-        networks:
-            - internal
         environment:
             MYSQL_ROOT_PASSWORD: s45hcsghhgG(HSFDggsdcfGS5s#zczt4sX4wXTSFDasdfasd!sdffsfd
             MYSQL_DATABASE: vacation_db
@@ -24,10 +22,9 @@ services:
         image: registry.tuemmler.me/vacation/backend:latest
         container_name: vacation-backend
         restart: unless-stopped
-        networks:
-            - internal
-            #volumes:
-            #   - ./data/backend:/var/www/html/var
+        command: /bin/bash -c "sleep infinity"
+        #volumes:
+        #   - ./data/backend:/var/www/html/var
         ports:
             - "8080:80"
         environment:
@@ -45,8 +42,3 @@ services:
         restart: unless-stopped
         ports:
             - "80:80"
-        networks:
-            - internal
-networks:
-    internal:
-        internal: true
