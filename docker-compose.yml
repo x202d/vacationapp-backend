@@ -1,0 +1,52 @@
+services:
+    # 1. Datenbank (MySQL 8.4)
+    db:
+        image: mysql:8.4
+        container_name: vacation-db
+        restart: unless-stopped
+        networks:
+            - internal
+        environment:
+            MYSQL_ROOT_PASSWORD: s45hcsghhgG(HSFDggsdcfGS5s#zczt4sX4wXTSFDasdfasd!sdffsfd
+            MYSQL_DATABASE: vacation_db
+            MYSQL_USER: vacation_user
+            MYSQL_PASSWORD: cefsddfa4fgKLEFefklR
+        volumes:
+            - ./data/db:/var/lib/mysql
+        healthcheck:
+            test: [ "CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-proot_secure_password_here" ]
+            interval: 10s
+            timeout: 5s
+            retries: 5
+
+    # 2. Symfony API-Backend (Beinhaltet PHP-FPM + Nginx)
+    backend:
+        image: registry.tuemmler.me/vacation/backend:latest
+        container_name: vacation-backend
+        restart: unless-stopped
+        networks:
+            - internal
+            #volumes:
+            #   - ./data/backend:/var/www/html/var
+        ports:
+            - "8080:80"
+        environment:
+            - APP_ENV=prod
+            - APP_SECRET=djh3k45b4h32gAFJUHAGDFGf345hg34kqxrkb37x45trbqi76asdrsDFGr9x364rx8q3v84tyr34tx837r7by25qq23xyr
+            - DATABASE_URL=mysql://vacation_user:cefsddfa4fgKLEFefklR@db:3306/vacation_db?serverVersion=8.4&charset=utf8mb4
+        depends_on:
+            db:
+                condition: service_healthy
+
+    # 3. Vite / React Frontend
+    frontend:
+        image: registry.tuemmler.me/vacation/frontend:latest
+        container_name: vacation-frontend
+        restart: unless-stopped
+        ports:
+            - "80:80"
+        networks:
+            - internal
+networks:
+    internal:
+        internal: true

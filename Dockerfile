@@ -12,13 +12,14 @@ RUN apt-get update \
         libonig-dev \
         libxml2-dev \
         nginx \
+        htop \
+        ntop \
     && docker-php-ext-install \
         intl \
         pdo_mysql \
         zip \
         opcache \
-    && apt-get clean \
-    && rm -rf /var/lib/apt/lists/*
+    && apt-get clean
 
 # Nginx-Konfiguration für reines API-Backend einrichten
 COPY docker/nginx.conf /etc/nginx/sites-available/default
@@ -42,7 +43,7 @@ RUN chmod +x /usr/local/bin/entrypoint.sh
 
 # Berechtigungen für Cache, Logs setzen
 RUN mkdir -p var/cache var/log \
-    && chown -R www-data:www-data var /var/log/nginx /var/lib/nginx /var/www/html
+    && chown -R www-data:www-data var /var/log/nginx /var/lib/nginx
 
 EXPOSE 80
 

@@ -1,11 +1,24 @@
 #!/bin/bash
 set -e
 
-# Optional: Datenbank-Migrationen beim Start automatisch ausführen
-# php bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration
+MAX_TRIES=15
+TRIES=0
 
-echo "Starting PHP-FPM..."
+echo "Warte auf Datenbank..."
+until php bin/console dbal:run-sql "SELECT 1" > /dev/null 2>&1; do
+    TRIES=$((TRIES + 1))
+    if [ $TRIES -ge $MAX_TRIES ]; then
+        echo "Fehler: Die Datenbank ist nach 30 Sekunden immer noch nicht erreichbar. Abbruch."
+        exit 1
+    fi
+    sleep 2
+done
+
+echo "Datenbank ist erreichbar. Führe Migrationen aus..."
+#php bin/console doctrine:migrations:migrate --no-interaction
+
+echo "Starte PHP-FPM..."
 php-fpm -D
 
-echo "Starting Nginx..."
+echo "Starte Nginx..."
 exec nginx -g "daemon off;"
