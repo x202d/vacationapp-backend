@@ -20,7 +20,7 @@ phpstan.neon
 
 .idea
 
-.data/*
+data/*
 
 ###> friendsofphp/php-cs-fixer ###
 /.php-cs-fixer.php
