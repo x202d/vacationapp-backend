@@ -13,7 +13,6 @@ RUN apt-get update \
         libxml2-dev \
         nginx \
         htop \
-        ntop \
     && docker-php-ext-install \
         intl \
         pdo_mysql \
@@ -22,9 +21,12 @@ RUN apt-get update \
     && apt-get clean
 
 # Nginx-Konfiguration für reines API-Backend einrichten
+RUN rm -f /etc/nginx/sites-enabled/default \
+    && rm -f /etc/nginx/sites-available/default
+
 COPY docker/nginx.conf /etc/nginx/sites-available/default
-RUN ln -sf /etc/nginx/sites-available/default /etc/nginx/sites-enabled/default \
-    && rm -f /etc/nginx/sites-enabled/default
+
+RUN ln -s /etc/nginx/sites-available/default /etc/nginx/sites-enabled/default
 
 # Composer
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
