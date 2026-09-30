@@ -154,19 +154,26 @@ final class EventController extends BaseApiController
 
         // create Event entity tree
         $event = $loadedTour->createEvent();
+        // check here, so that no duplicates are available in event
+        $itemsAlreadyAdded = [];
         foreach ($data->categories as $category) {
             /**
              * @var TemplateCategory $categoryFromDB
              */
-            $categoryFromDB = $loadedCategories->filter(fn ($cat) => $cat->getId() === $category->categoryId)->first();
+            $categoryFromDB = $loadedCategories->filter(fn ($cat) => $cat->getId() == $category->categoryId)->first();
             $newCategory = $categoryFromDB->createEventCategory($event);
 
             // read all itemIds from every category
             foreach ($category->itemIds as $itemId) {
+                if (isset($itemsAlreadyAdded[$itemId])) {
+                    continue;
+                }
+                $itemsAlreadyAdded[$itemId] = $itemId;
+
                 /**
                  * @var TemplateItem $itemFromDB
                  */
-                $itemFromDB = $loadedItems->filter(fn ($item) => $item->getId() === $itemId)->first();
+                $itemFromDB = $loadedItems->filter(fn ($item) => $item->getId() == $itemId)->first();
                 $itemFromDB->createEventItem($newCategory);
             }
         }
