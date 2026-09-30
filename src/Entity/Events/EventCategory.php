@@ -57,6 +57,7 @@ class EventCategory
         cascade: ['persist', 'remove'],
         orphanRemoval: true,
     )]
+    #[ORM\OrderBy(['sortOrder' => 'ASC'])]
     #[Groups('list')]
     private Collection $items;
 
