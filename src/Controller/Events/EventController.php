@@ -2,6 +2,7 @@
 
 namespace App\Controller\Events;
 
+use JsonException;
 use App\Entity\Events\Event;
 use App\Controller\BaseApiController;
 use App\DTO\Events\CreateEventRequest;
@@ -53,7 +54,7 @@ final class EventController extends BaseApiController
             $this->entityManager->flush();
 
             return $this->show($event);
-        } catch (BadRequestHttpException $exception) {
+        } catch (BadRequestHttpException|JsonException $exception) {
             return $this->json(
                 ['error' => $exception->getMessage()],
                 400,
@@ -66,13 +67,20 @@ final class EventController extends BaseApiController
         Request $request,
         Event $event,
     ): JsonResponse {
-        $this->deserializeRequest(
-            Event::class,
-            $request,
-            [
-                AbstractNormalizer::OBJECT_TO_POPULATE => $event,
-            ],
-        );
+        try {
+            $this->deserializeRequest(
+                Event::class,
+                $request,
+                [
+                    AbstractNormalizer::OBJECT_TO_POPULATE => $event,
+                ],
+            );
+        } catch (JsonException $e) {
+            return $this->json(
+                ['error' => $e->getMessage()],
+                400,
+            );
+        }
 
         $this->entityManager->flush();
 
@@ -92,11 +100,18 @@ final class EventController extends BaseApiController
     public function createFromWizard(Request $request): JsonResponse
     {
         $em = $this->entityManager;
-        /** @var CreateEventRequest $data */
-        $data = $this->deserializeRequest(
-            CreateEventRequest::class,
-            $request,
-        );
+        /* @var CreateEventRequest $data */
+        try {
+            $data = $this->deserializeRequest(
+                CreateEventRequest::class,
+                $request,
+            );
+        } catch (JsonException $e) {
+            return $this->json(
+                ['error' => $e->getMessage()],
+                400,
+            );
+        }
         /**
          * load tour from db.
          *
@@ -107,7 +122,7 @@ final class EventController extends BaseApiController
             throw new BadRequestHttpException('Invalid tour template');
         }
         /**
-         * filter categorie ids and load categories from db.
+         * filter category ids and load categories from db.
          *
          * @var array<string> $categoryIds
          */
@@ -143,7 +158,7 @@ final class EventController extends BaseApiController
             /**
              * @var TemplateCategory $categoryFromDB
              */
-            $categoryFromDB = $loadedCategories->filter(fn ($cat) => $cat->getId() == $category->categoryId)->first();
+            $categoryFromDB = $loadedCategories->filter(fn ($cat) => $cat->getId() === $category->categoryId)->first();
             $newCategory = $categoryFromDB->createEventCategory($event);
 
             // read all itemIds from every category
@@ -151,8 +166,8 @@ final class EventController extends BaseApiController
                 /**
                  * @var TemplateItem $itemFromDB
                  */
-                $itemFromDB = $loadedItems->filter(fn ($item) => $item->getId() == $itemId)->first();
-                $newItem = $itemFromDB->createEventItem($newCategory);
+                $itemFromDB = $loadedItems->filter(fn ($item) => $item->getId() === $itemId)->first();
+                $itemFromDB->createEventItem($newCategory);
             }
         }
 
