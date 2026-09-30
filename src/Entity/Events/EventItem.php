@@ -56,6 +56,10 @@ class EventItem
     #[Groups('list')]
     private ?DateTimeImmutable $updatedAt = null;
 
+    #[ORM\Column(options: ['default' => false])]
+    #[Groups('list')]
+    private bool $isCompleted = false;
+
     #[ORM\OneToOne(
         targetEntity: EventItemStatus::class,
         mappedBy: 'eventItem',
@@ -167,9 +171,7 @@ class EventItem
     {
         $this->status = $status;
 
-        if (null !== $status) {
-            $status->setEventItem($this);
-        }
+        $status?->setEventItem($this);
 
         return $this;
     }
@@ -192,6 +194,18 @@ class EventItem
     public function setSourceTemplate(?TemplateItem $sourceTemplate): static
     {
         $this->sourceTemplate = $sourceTemplate;
+
+        return $this;
+    }
+
+    public function isCompleted(): bool
+    {
+        return $this->isCompleted;
+    }
+
+    public function setIsCompleted(bool $isCompleted): self
+    {
+        $this->isCompleted = $isCompleted;
 
         return $this;
     }

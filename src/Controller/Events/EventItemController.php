@@ -2,6 +2,7 @@
 
 namespace App\Controller\Events;
 
+use JsonException;
 use App\Entity\Events\EventItem;
 use App\Entity\Events\EventCategory;
 use App\Controller\BaseApiController;
@@ -33,6 +34,9 @@ final class EventItemController extends BaseApiController
         );
     }
 
+    /**
+     * @throws JsonException
+     */
     #[Route('', name: 'create', methods: ['POST'])]
     public function create(Request $request, #[MapEntity(mapping: ['categoryId' => 'id'])] EventCategory $eventCategory): JsonResponse
     {
@@ -59,6 +63,9 @@ final class EventItemController extends BaseApiController
         }
     }
 
+    /**
+     * @throws JsonException
+     */
     #[Route('/{itemId}', name: 'update', methods: ['PUT', 'PATCH'])]
     public function update(
         Request $request,
