@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Controller\events;
+namespace App\Controller\Events;
 
 use App\Entity\Events\Event;
 use App\Entity\Events\EventCategory;

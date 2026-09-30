@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Controller\templates;
+namespace App\Controller\Templates;
 
 use App\Controller\BaseApiController;
 use App\Entity\Templates\TemplateCategory;
