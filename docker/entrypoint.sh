@@ -15,7 +15,7 @@ until php bin/console dbal:run-sql "SELECT 1" > /dev/null 2>&1; do
 done
 
 echo "Datenbank ist erreichbar. Führe Migrationen aus..."
-#php bin/console doctrine:migrations:migrate --no-interaction
+php bin/console doctrine:migrations:migrate --no-interaction
 
 #rechte setzen
 chown -R www-data:www-data var/
