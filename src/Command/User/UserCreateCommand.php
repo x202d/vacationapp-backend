@@ -2,6 +2,7 @@
 
 namespace App\Command\User;
 
+use LogicException;
 use App\Entity\Security\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Command\Command;
@@ -10,6 +11,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
+use Symfony\Component\Console\Helper\QuestionHelper;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
@@ -70,6 +72,10 @@ class UserCreateCommand extends Command
         $question = new Question('Password: ');
         $question->setHidden(true);
         $question->setHiddenFallback(false);
+
+        if (!$helper instanceof QuestionHelper) {
+            throw new LogicException('Question helper not available.');
+        }
 
         $password = $helper->ask($input, $output, $question);
 
