@@ -17,6 +17,9 @@ done
 echo "Datenbank ist erreichbar. Führe Migrationen aus..."
 php bin/console doctrine:migrations:migrate --no-interaction
 
+echo "Starte cache"
+php bin/console cache:clear --env=prod
+
 #rechte setzen
 chown -R www-data:www-data var/
 
