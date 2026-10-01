@@ -3,13 +3,13 @@
 namespace App\Entity\Events;
 
 use DateTimeImmutable;
-use DateTimeInterface;
 use Symfony\Component\Uid\Uuid;
 use Doctrine\ORM\Mapping as ORM;
 use App\Entity\Templates\TemplateTourType;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\Common\Collections\ArrayCollection;
 use Symfony\Component\Serializer\Attribute\Groups;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity]
 #[ORM\HasLifecycleCallbacks]
@@ -24,13 +24,17 @@ class Event
     #[Groups('list')]
     private string $eventName;
 
-    #[ORM\Column(name: 'start_date', type: 'date', nullable: true)]
+    #[ORM\Column(name: 'start_date', type: 'datetime_immutable')]
     #[Groups('list')]
-    private ?DateTimeInterface $startDate = null;
+    private ?DateTimeImmutable $startDate = null;
 
-    #[ORM\Column(name: 'end_date', type: 'date', nullable: true)]
+    #[Assert\GreaterThanOrEqual(
+        propertyPath: 'startDate',
+        message: 'Das Enddatum darf nicht vor dem Startdatum liegen.',
+    )]
+    #[ORM\Column(name: 'end_date', type: 'datetime_immutable', nullable: true)]
     #[Groups('list')]
-    private ?DateTimeInterface $endDate = null;
+    private ?DateTimeImmutable $endDate = null;
 
     #[ORM\Column(type: 'string', length: 200, nullable: true)]
     #[Groups('list')]
@@ -65,6 +69,7 @@ class Event
 
     public function __construct()
     {
+        $this->startDate = new DateTimeImmutable();
         $this->categories = new ArrayCollection();
     }
 
@@ -98,24 +103,24 @@ class Event
         return $this;
     }
 
-    public function getStartDate(): ?DateTimeInterface
+    public function getStartDate(): DateTimeImmutable
     {
         return $this->startDate;
     }
 
-    public function setStartDate(?DateTimeInterface $startDate): self
+    public function setStartDate(DateTimeImmutable $startDate): self
     {
         $this->startDate = $startDate;
 
         return $this;
     }
 
-    public function getEndDate(): ?DateTimeInterface
+    public function getEndDate(): ?DateTimeImmutable
     {
         return $this->endDate;
     }
 
-    public function setEndDate(?DateTimeInterface $endDate): self
+    public function setEndDate(?DateTimeImmutable $endDate): self
     {
         $this->endDate = $endDate;
 
