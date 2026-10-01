@@ -20,7 +20,7 @@ final class TemplateItemController extends BaseApiController
         return $this->jsonResponse(
             $this->entityManager
                 ->getRepository(TemplateItem::class)
-                ->findAll(),
+                ->findBy([], ['title' => 'ASC']),
             ['list'],
         );
     }
