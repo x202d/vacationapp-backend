@@ -26,7 +26,7 @@ class Event
 
     #[ORM\Column(name: 'start_date', type: 'datetime_immutable')]
     #[Groups('list')]
-    private ?DateTimeImmutable $startDate = null;
+    private DateTimeImmutable $startDate;
 
     #[Assert\GreaterThanOrEqual(
         propertyPath: 'startDate',
