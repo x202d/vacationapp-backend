@@ -26,7 +26,7 @@ final class EventController extends BaseApiController
         return $this->jsonResponse(
             $this->entityManager
                 ->getRepository(Event::class)
-                ->findAll(),
+                ->findBy([], ['id' => 'DESC']),
             ['list'],
         );
     }
