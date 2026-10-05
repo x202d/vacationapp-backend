@@ -7,8 +7,23 @@
 # Put parameters here that don't need to change on each machine where the app is deployed
 # https://symfony.com/doc/current/best_practices.html#use-parameters-for-application-configuration
 parameters:
+    app.version: '%env(default:app.version_default:APP_VERSION)%'
+    app.commit: '%env(default:app.commit_default:APP_COMMIT)%'
+    app.branch: '%env(default:app.branch_default:APP_BRANCH)%'
+    app.build_date: '%env(default:app.build_date_default:APP_BUILD_DATE)%'
+
+    app.version_default: 'unknown'
+    app.commit_default: 'unknown'
+    app.branch_default: 'unknown'
+    app.build_date_default: 'unknown'
 
 services:
+    App\Controller\InformationController:
+        arguments:
+            $appVersion: '%app.version%'
+            $appCommit: '%app.commit%'
+            $appBranch: '%app.branch%'
+            $appBuildDate: '%app.build_date%'
     # default configuration for services in *this* file
     _defaults:
         autowire: true      # Automatically injects dependencies in your services.
