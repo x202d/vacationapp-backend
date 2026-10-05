@@ -1,4 +1,4 @@
-FROM registry.tuemmler.me/konstantin/gitlab-base-image-prod:php8.2
+FROM registry.tuemmler.me/konstantin/gitlab-base-image-prod:php8.5
 
 WORKDIR /var/www/html
 
