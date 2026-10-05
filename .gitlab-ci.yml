@@ -126,7 +126,6 @@ phpunit:
 # ---------------------------------------------------------
 # Docker Image
 # ---------------------------------------------------------
-
 docker-build:
     stage: build
 
@@ -176,17 +175,23 @@ docker-build:
                 exit 0
             fi
 
+            IMAGE_NAME="$CI_REGISTRY_IMAGE:$IMAGE_TAG"
+
             echo "Building version: $APP_VERSION"
             echo "Commit: $CI_COMMIT_SHORT_SHA"
             echo "Branch: $CI_COMMIT_REF_NAME"
+            echo "Image: $IMAGE_NAME"
 
             docker build \
                 --build-arg APP_VERSION="$APP_VERSION" \
                 --build-arg APP_COMMIT="$CI_COMMIT_SHORT_SHA" \
                 --build-arg APP_BRANCH="$CI_COMMIT_REF_NAME" \
                 --build-arg APP_BUILD_DATE="$(date -Iseconds)" \
-                -t "$CI_REGISTRY_IMAGE:$IMAGE_TAG" \
+                -t "$IMAGE_NAME" \
                 .
+
+            docker push "$IMAGE_NAME"
+
     rules:
         -   if: '$CI_COMMIT_TAG'
         -   if: '$CI_COMMIT_BRANCH == "dev"'
