@@ -166,26 +166,28 @@ docker-build:
 
     script:
         - |
-            echo "Building:"
-            echo "$CI_REGISTRY_IMAGE:latest"
-
-            docker build --pull \
-                --tag "$CI_REGISTRY_IMAGE:latest" \
-                .
-
-            docker push "$CI_REGISTRY_IMAGE:latest"
-
             if [ -n "$CI_COMMIT_TAG" ]; then
-                echo "Also tagging image as:"
-                echo "$CI_REGISTRY_IMAGE:$CI_COMMIT_TAG"
-
-                docker tag \
-                    "$CI_REGISTRY_IMAGE:latest" \
-                    "$CI_REGISTRY_IMAGE:$CI_COMMIT_TAG"
-
-                docker push "$CI_REGISTRY_IMAGE:$CI_COMMIT_TAG"
+                IMAGE_TAG="$CI_COMMIT_TAG"
+                APP_VERSION="$CI_COMMIT_TAG"
+            elif [ "$CI_COMMIT_BRANCH" = "dev" ]; then
+                IMAGE_TAG="latest"
+                APP_VERSION="dev-$CI_COMMIT_SHORT_SHA"
+            else
+                echo "No Docker build for this branch."
+                exit 0
             fi
 
+            echo "Building version: $APP_VERSION"
+            echo "Commit: $CI_COMMIT_SHORT_SHA"
+            echo "Branch: $CI_COMMIT_REF_NAME"
+
+            docker build \
+                --build-arg APP_VERSION="$APP_VERSION" \
+                --build-arg APP_COMMIT="$CI_COMMIT_SHORT_SHA" \
+                --build-arg APP_BRANCH="$CI_COMMIT_REF_NAME" \
+                --build-arg APP_BUILD_DATE="$(date -Iseconds)" \
+                -t "$IMAGE:$IMAGE_TAG" \
+                .
     rules:
         -   if: '$CI_COMMIT_TAG'
         -   if: '$CI_COMMIT_BRANCH == "dev"'

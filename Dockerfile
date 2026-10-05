@@ -1,35 +1,16 @@
-FROM php:8.2-fpm
+FROM registry.tuemmler.me/konstantin/gitlab-base-image-prod
 
 WORKDIR /var/www/html
 
-# Systemabhängigkeiten + Nginx installieren
-RUN apt-get update \
-    && apt-get install -y \
-        git \
-        unzip \
-        libicu-dev \
-        libzip-dev \
-        libonig-dev \
-        libxml2-dev \
-        nginx \
-        htop \
-    && docker-php-ext-install \
-        intl \
-        pdo_mysql \
-        zip \
-        opcache \
-    && apt-get clean
+ARG APP_VERSION=dev
+ARG APP_COMMIT=unknown
+ARG APP_BRANCH=unknown
+ARG APP_BUILD_DATE=unknown
 
-# Nginx-Konfiguration für reines API-Backend einrichten
-RUN rm -f /etc/nginx/sites-enabled/default \
-    && rm -f /etc/nginx/sites-available/default
-
-COPY docker/nginx.conf /etc/nginx/sites-available/default
-
-RUN ln -s /etc/nginx/sites-available/default /etc/nginx/sites-enabled/default
-
-# Composer
-COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+ENV APP_VERSION=${APP_VERSION} \
+    APP_COMMIT=${APP_COMMIT} \
+    APP_BRANCH=${APP_BRANCH} \
+    APP_BUILD_DATE=${APP_BUILD_DATE}
 
 COPY . .
 
