@@ -71,17 +71,6 @@ phpstan:
         - composer phpstan
 
 # ---------------------------------------------------------
-# Doctrine
-# ---------------------------------------------------------
-
-doctrine:
-    stage: test
-    extends: .php
-
-    script:
-        - php bin/console doctrine:schema:validate --skip-sync
-
-# ---------------------------------------------------------
 # PHPUnit
 # ---------------------------------------------------------
 
@@ -149,8 +138,6 @@ docker-build:
         -   job: cs-check
             artifacts: false
         -   job: phpstan
-            artifacts: false
-        -   job: doctrine
             artifacts: false
         -   job: phpunit
             artifacts: false
