@@ -22,7 +22,7 @@ cache:
 # ---------------------------------------------------------
 
 .php:
-    image: registry.tuemmler.me/konstantin/gitlab-php-ci-image:php8.2
+    image: registry.tuemmler.me/konstantin/gitlab-php-ci-image:php8.5
 
     before_script:
         - php --version
