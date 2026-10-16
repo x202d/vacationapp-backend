@@ -3,6 +3,7 @@
 namespace App\Controller\Events;
 
 use JsonException;
+use App\Entity\Security\User;
 use App\Entity\Events\EventItem;
 use App\Entity\Events\EventCategory;
 use App\Controller\BaseApiController;
@@ -45,9 +46,8 @@ final class EventItemController extends BaseApiController
             $eventItem = $this->deserializeRequestWithRelations(
                 EventItem::class,
                 $request,
-                [
-                    'eventCategory' => EventCategory::class,
-                ],
+                ['eventCategory' => EventCategory::class],
+                [AbstractNormalizer::IGNORED_ATTRIBUTES => ['responsibles']],
             );
 
             $eventCategory->addItem($eventItem);
@@ -74,13 +74,63 @@ final class EventItemController extends BaseApiController
         $this->deserializeRequestWithRelations(
             EventItem::class,
             $request,
-            [
-                'eventCategory' => EventCategory::class,
-            ],
+            ['eventCategory' => EventCategory::class],
             [
                 AbstractNormalizer::OBJECT_TO_POPULATE => $eventItem,
+                AbstractNormalizer::IGNORED_ATTRIBUTES => ['responsibles'],
             ],
         );
+
+        $this->entityManager->flush();
+
+        return $this->show($eventItem);
+    }
+
+    #[Route('/{itemId}/responsibles', name: 'set_responsibles', methods: ['PUT'])]
+    public function setResponsibles(
+        Request $request,
+        #[MapEntity(mapping: ['itemId' => 'id'])] EventItem $eventItem,
+    ): JsonResponse {
+        try {
+            $data = json_decode($request->getContent(), true, 512, JSON_THROW_ON_ERROR);
+        } catch (JsonException) {
+            return $this->json(['error' => 'Invalid JSON.'], 400);
+        }
+
+        $userIds = is_array($data) ? ($data['userIds'] ?? null) : null;
+
+        if (
+            !is_array($userIds)
+            || [] !== array_filter($userIds, static fn ($id) => !is_string($id) || '' === $id)
+        ) {
+            return $this->json(['error' => '"userIds" must be an array of UUID strings.'], 400);
+        }
+
+        $userIds = array_values(array_unique($userIds));
+
+        /** @var list<User> $users */
+        $users = [] === $userIds
+            ? []
+            : $this->entityManager->getRepository(User::class)->findBy(['id' => $userIds]);
+
+        if (count($users) !== count($userIds)) {
+            return $this->json(['error' => 'One or more users were not found.'], 400);
+        }
+
+        $wanted = [];
+        foreach ($users as $user) {
+            $wanted[$user->getId()->toRfc4122()] = $user;
+        }
+
+        foreach ($eventItem->getResponsibles()->toArray() as $current) {
+            if (!isset($wanted[$current->getId()->toRfc4122()])) {
+                $eventItem->removeResponsible($current);
+            }
+        }
+
+        foreach ($wanted as $user) {
+            $eventItem->addResponsible($user);
+        }
 
         $this->entityManager->flush();
 
