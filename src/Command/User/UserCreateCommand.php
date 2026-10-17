@@ -76,7 +76,7 @@ class UserCreateCommand extends Command
 
         $password = $input->getOption('password');
 
-        if (empty($password)) {
+        if (null === $password) {
             $helper = $this->getHelper('question');
 
             $question = new Question('Password: ');
