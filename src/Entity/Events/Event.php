@@ -3,6 +3,7 @@
 namespace App\Entity\Events;
 
 use DateTimeImmutable;
+use App\Entity\Security\User;
 use Symfony\Component\Uid\Uuid;
 use Doctrine\ORM\Mapping as ORM;
 use App\Entity\Templates\TemplateTourType;
@@ -22,6 +23,8 @@ class Event
 
     #[ORM\Column(name: 'event_name', type: 'string', length: 200)]
     #[Groups('list')]
+    #[Assert\NotBlank(message: 'Der Event-Name darf nicht leer sein.')]
+    #[Assert\Length(min: 1, max: 200, message: 'Der Event-Name muss zwischen 1 und 200 Zeichen lang sein.')]
     private string $eventName;
 
     #[ORM\Column(name: 'start_date', type: 'datetime_immutable')]
@@ -63,6 +66,10 @@ class Event
     )]
     #[Groups('list')]
     private Collection $categories;
+
+    #[ORM\ManyToOne(inversedBy: 'events')]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?User $user = null;
 
     #[ORM\ManyToOne(inversedBy: 'events')]
     private ?TemplateTourType $sourceTemplate = null;
@@ -194,6 +201,18 @@ class Event
     public function setSourceTemplate(?TemplateTourType $sourceTemplate): static
     {
         $this->sourceTemplate = $sourceTemplate;
+
+        return $this;
+    }
+
+    public function getUser(): ?User
+    {
+        return $this->user;
+    }
+
+    public function setUser(?User $user): self
+    {
+        $this->user = $user;
 
         return $this;
     }
