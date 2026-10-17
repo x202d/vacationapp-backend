@@ -3,9 +3,12 @@
 namespace App\Entity\Events;
 
 use DateTimeImmutable;
+use App\Entity\Security\User;
 use Symfony\Component\Uid\Uuid;
 use Doctrine\ORM\Mapping as ORM;
 use App\Entity\Templates\TemplateItem;
+use Doctrine\Common\Collections\Collection;
+use Doctrine\Common\Collections\ArrayCollection;
 use Symfony\Component\Serializer\Attribute\Groups;
 
 #[ORM\Entity]
@@ -71,6 +74,21 @@ class EventItem
 
     #[ORM\ManyToOne]
     private ?TemplateItem $sourceTemplate = null;
+
+    /**
+     * @var Collection<int, User>
+     */
+    #[ORM\ManyToMany(targetEntity: User::class)]
+    #[ORM\JoinTable(name: 'event_item_responsible')]
+    #[ORM\OrderBy(['lastName' => 'ASC', 'firstName' => 'ASC'])]
+    #[Groups('list')]
+    private Collection $responsibles;
+
+    // NEU: Konstruktor (gibt es bisher nicht)
+    public function __construct()
+    {
+        $this->responsibles = new ArrayCollection();
+    }
 
     #[ORM\PrePersist]
     public function prePersist(): void
@@ -206,6 +224,30 @@ class EventItem
     public function setIsCompleted(bool $isCompleted): self
     {
         $this->isCompleted = $isCompleted;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, User>
+     */
+    public function getResponsibles(): Collection
+    {
+        return $this->responsibles;
+    }
+
+    public function addResponsible(User $user): self
+    {
+        if (!$this->responsibles->contains($user)) {
+            $this->responsibles->add($user);
+        }
+
+        return $this;
+    }
+
+    public function removeResponsible(User $user): self
+    {
+        $this->responsibles->removeElement($user);
 
         return $this;
     }

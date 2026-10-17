@@ -373,6 +373,16 @@
 
                         </td>
 
+                        {# Verantwortliche #}
+
+                        <td>
+
+                            {% if item.responsibles|length > 0 %}
+                                <div class="item-title">
+                                    {{ item.responsibles|map(a => a.firstName)|join(', ') }}
+                                </div>
+                            {% endif %}
+                        </td>
 
                         {# Status #}
 
