@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use Throwable;
 use JsonException;
+use Psr\Log\LoggerInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -18,6 +19,7 @@ abstract class BaseApiController extends AbstractController
         protected readonly EntityManagerInterface $entityManager,
         protected readonly DenormalizerInterface $serializer,
         protected readonly ValidatorInterface $validator,
+        protected readonly ?LoggerInterface $logger = null,
     ) {
     }
 
@@ -48,7 +50,14 @@ abstract class BaseApiController extends AbstractController
                 throw $exception;
             }
 
-            throw new BadRequestHttpException('Invalid request data.', $exception);
+            $this->logger?->error('Fehler bei der Deserialisierung der Anfrage', [
+                'exception' => get_class($exception),
+                'message' => $exception->getMessage(),
+                'file' => $exception->getFile(),
+                'line' => $exception->getLine(),
+            ]);
+
+            throw new BadRequestHttpException('Ungültige Anfrage.', $exception);
         }
         if (!is_array($data)) {
             $this->validateEntity($data);
@@ -124,7 +133,12 @@ abstract class BaseApiController extends AbstractController
                 $context,
             );
         } catch (Throwable $exception) {
-            throw new BadRequestHttpException('Invalid request data.', $exception);
+            $this->logger?->error('Fehler bei der Deserialisierung der Anfrage mit Relationen', [
+                'exception' => get_class($exception),
+                'message' => $exception->getMessage(),
+            ]);
+
+            throw new BadRequestHttpException('Ungültige Anfrage.', $exception);
         }
 
         $this->validateEntity($entity);
