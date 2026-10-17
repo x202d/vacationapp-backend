@@ -88,12 +88,12 @@ class UserCreateCommand extends Command
             }
 
             $password = $helper->ask($input, $output, $question);
+        }
 
-            if (!is_string($password) || '' === $password) {
-                $io->error('Password must not be empty.');
+        if (!is_string($password) || '' === trim($password)) {
+            $io->error('Password must not be empty.');
 
-                return Command::INVALID;
-            }
+            return Command::INVALID;
         }
 
         $user = new User();
