@@ -6,6 +6,7 @@ use LogicException;
 use App\Entity\Security\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Question\Question;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -35,6 +36,12 @@ class UserCreateCommand extends Command
                 'username',
                 InputArgument::REQUIRED,
                 'Username',
+            )
+            ->addOption(
+                'password',
+                null,
+                InputOption::VALUE_REQUIRED,
+                'Password (if not provided, you will be asked interactively)',
             );
     }
 
@@ -67,22 +74,26 @@ class UserCreateCommand extends Command
             return Command::FAILURE;
         }
 
-        $helper = $this->getHelper('question');
+        $password = $input->getOption('password');
 
-        $question = new Question('Password: ');
-        $question->setHidden(true);
-        $question->setHiddenFallback(false);
+        if (empty($password)) {
+            $helper = $this->getHelper('question');
 
-        if (!$helper instanceof QuestionHelper) {
-            throw new LogicException('Question helper not available.');
-        }
+            $question = new Question('Password: ');
+            $question->setHidden(true);
+            $question->setHiddenFallback(false);
 
-        $password = $helper->ask($input, $output, $question);
+            if (!$helper instanceof QuestionHelper) {
+                throw new LogicException('Question helper not available.');
+            }
 
-        if (!is_string($password) || '' === $password) {
-            $io->error('Password must not be empty.');
+            $password = $helper->ask($input, $output, $question);
 
-            return Command::INVALID;
+            if (!is_string($password) || '' === $password) {
+                $io->error('Password must not be empty.');
+
+                return Command::INVALID;
+            }
         }
 
         $user = new User();
