@@ -4,6 +4,7 @@ namespace App\Controller\Events;
 
 use JsonException;
 use App\Entity\Events\Event;
+use App\Entity\Security\User;
 use App\Controller\BaseApiController;
 use App\DTO\Events\CreateEventRequest;
 use App\Entity\Templates\TemplateItem;
@@ -178,7 +179,9 @@ final class EventController extends BaseApiController
                 $itemFromDB->createEventItem($newCategory);
             }
         }
-        $event->setUser($this->getUser());
+        /** @var User $user */
+        $user = $this->getUser();
+        $event->setUser($user);
         $em->persist($event);
         $em->flush();
 
