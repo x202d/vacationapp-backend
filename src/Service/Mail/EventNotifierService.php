@@ -10,6 +10,7 @@ use App\Entity\Events\EventCategory;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Service\Settings\SettingsService;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 final readonly class EventNotifierService
 {
