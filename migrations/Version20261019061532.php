@@ -30,7 +30,8 @@ final class Version20261019061532 extends AbstractMigration
             ('reminder_days', 'Erinnerung (Tage vorher)', 'Wie viele Tage vor dem Event erinnert wird', 'int', '7', '{"min": 0, "max": 60}', 10),
             ('send_mails', 'E-Mail-Benachrichtigungen', 'Benachrichtigungen per E-Mail erhalten', 'bool', '1', NULL, 20),
             ('layout', 'Layout', 'Farbschema der Oberfläche', 'select', 'light', '{"choices": ["light", "dark"]}', 30),
-            ('items_per_page', 'Einträge pro Seite', 'Anzahl der Einträge in Listen', 'int', '20', '{"min": 5, "max": 100}', 40)
+            ('items_per_page', 'Einträge pro Seite', 'Anzahl der Einträge in Listen', 'int', '20', '{"min": 5, "max": 100}', 40),
+            ('language', 'Systemsprache', 'In welcher Sprache soll die Seite angezeigt werden', 'select', 'german', '{"choices": ["light", "dark"]}', 50)
         SQL);
     }
 
