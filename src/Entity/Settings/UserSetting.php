@@ -11,26 +11,12 @@ class UserSetting
     #[ORM\Id]
     #[ORM\ManyToOne(targetEntity: SettingDefinition::class)]
     #[ORM\JoinColumn(name: 'setting_key', referencedColumnName: 'setting_key', nullable: false, onDelete: 'CASCADE')]
-    public SettingDefinition $definition {
-        get {
-            return $this->definition;
-        }
-        set(SettingDefinition $value) {
-            $this->definition = $value;
-        }
-    }
+    public SettingDefinition $definition;
 
     #[ORM\Id]
     #[ORM\ManyToOne(targetEntity: User::class)]
     #[ORM\JoinColumn(name: 'user_id', referencedColumnName: 'id', nullable: false, onDelete: 'CASCADE')]
-    private User $user {
-        get {
-            return $this->user;
-        }
-        set(User $value) {
-            $this->user = $value;
-        }
-    }
+    private User $user;
 
     #[ORM\Column(name: 'setting_value', type: 'text')]
     private string $value;
@@ -52,5 +38,25 @@ class UserSetting
         $this->value = $value;
 
         return $this;
+    }
+
+    public function getUser(): User
+    {
+        return $this->user;
+    }
+
+    public function setUser(User $user): void
+    {
+        $this->user = $user;
+    }
+
+    public function getDefinition(): SettingDefinition
+    {
+        return $this->definition;
+    }
+
+    public function setDefinition(SettingDefinition $definition): void
+    {
+        $this->definition = $definition;
     }
 }
