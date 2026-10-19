@@ -1,4 +1,13 @@
 mail:
     greeting: "Hallo"
+    dateFormat: 'd.m.Y'
+    timeFormat: 'HH:mm'
     reminder:
         text: "Freundliche Erinnerung"
+    eventCreated:
+        subject: 'Neues Event: %event%'
+        intro: 'Es wurde ein neues Event angelegt:'
+        date: 'Datum'
+        location: 'Ort'
+        categories: 'Kategorien'
+        items: 'Aufgaben'

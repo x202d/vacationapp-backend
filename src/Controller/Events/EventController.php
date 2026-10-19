@@ -9,6 +9,7 @@ use App\DTO\Events\CreateEventRequest;
 use App\Entity\Templates\TemplateItem;
 use App\Entity\Templates\TemplateCategory;
 use App\Entity\Templates\TemplateTourType;
+use App\Service\Mail\EventNotifierService;
 use Doctrine\Common\Collections\Collection;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
@@ -97,7 +98,7 @@ final class EventController extends BaseApiController
     }
 
     #[Route('/create-from-wizard', name: 'create_from_wizard', methods: ['POST'])]
-    public function createFromWizard(Request $request): JsonResponse
+    public function createFromWizard(Request $request, EventNotifierService $notifier): JsonResponse
     {
         $em = $this->entityManager;
         /* @var CreateEventRequest $data */
@@ -136,7 +137,7 @@ final class EventController extends BaseApiController
          * filter categorie ids and load categories from db.
          */
         $itemsIdsToLoad = [];
-        // iterate over all provided categorys from DTO
+        // iterate over all provided categories from DTO
         foreach ($data->categories as $category) {
             // read all itemIds from every categor
             foreach ($category->itemIds as $itemId) {
@@ -177,9 +178,11 @@ final class EventController extends BaseApiController
                 $itemFromDB->createEventItem($newCategory);
             }
         }
-
+        $event->setUser($this->getUser());
         $em->persist($event);
         $em->flush();
+
+        $notifier->notifyCreated($event);
 
         return $this->jsonResponse($event, ['list']);
     }
