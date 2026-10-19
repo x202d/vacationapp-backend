@@ -1,0 +1,8 @@
+mail:
+    eventCreated:
+        subject: 'New event: %event%'
+        intro: 'A new event has been created:'
+        date: 'Date'
+        location: 'Location'
+        categories: 'Categories'
+        items: 'Tasks'

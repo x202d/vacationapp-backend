@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html>
+<body>
+<p>{{ 'mail.greeting'|trans({'%name%': user.firstName ?? user.username}) }}</p>
+<p>{{ 'mail.eventCreated.intro'|trans }}</p>
+
+<h3>{{ event.eventName }}</h3>
+
+<ul>
+    <li>
+        {{ 'mail.eventCreated.date'|trans }}:
+        {{ event.startDate|date('mail.dateFormat'|trans) }}
+        {% if event.endDate %}– {{ event.endDate|date('mail.dateFormat'|trans) }}{% endif %}
+    </li>
+    {% if event.location %}
+        <li>{{ 'mail.eventCreated.location'|trans }}: {{ event.location }}</li>
+    {% endif %}
+    <li>{{ 'mail.eventCreated.categories'|trans }}: {{ categoryCount }}</li>
+    <li>{{ 'mail.eventCreated.items'|trans }}: {{ itemCount }}</li>
+</ul>
+</body>
+</html>
