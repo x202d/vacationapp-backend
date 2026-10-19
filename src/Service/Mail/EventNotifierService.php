@@ -19,6 +19,8 @@ final readonly class EventNotifierService
         private MailerService $mailer,
         private TranslatorInterface $translator,
         private LoggerInterface $logger,
+        #[Autowire('%env(APP_FRONTEND_URL)%')]
+        private string $frontendUrl,
     ) {
     }
 
@@ -34,6 +36,11 @@ final readonly class EventNotifierService
 
         $context = [
             'event' => $event,
+            'eventUrl' => sprintf(
+                '%s/events/%s',
+                rtrim($this->frontendUrl, '/'),
+                $event->getId()?->toRfc4122(),
+            ),
             'categoryCount' => $event->getCategories()->count(),
             'itemCount' => array_sum(array_map(
                 static fn (EventCategory $category): int => $category->getItems()->count(),

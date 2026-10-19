@@ -18,5 +18,16 @@
     <li>{{ 'mail.eventCreated.categories'|trans }}: {{ categoryCount }}</li>
     <li>{{ 'mail.eventCreated.items'|trans }}: {{ itemCount }}</li>
 </ul>
+<p>
+    <a href="{{ eventUrl }}"
+       style="display: inline-block; padding: 10px 20px; background-color: #1976d2; color: #ffffff; text-decoration: none; border-radius: 4px;">
+        {{ 'mail.eventCreated.open'|trans }}
+    </a>
+</p>
+
+<p style="color: #666666; font-size: 12px;">
+    {{ 'mail.eventCreated.linkFallback'|trans }}<br>
+    <a href="{{ eventUrl }}">{{ eventUrl }}</a>
+</p>
 </body>
 </html>

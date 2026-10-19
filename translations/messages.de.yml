@@ -11,3 +11,5 @@ mail:
         location: 'Ort'
         categories: 'Kategorien'
         items: 'Aufgaben'
+        open: 'Event öffnen'
+        linkFallback: 'Falls der Button nicht funktioniert, kopiere diesen Link in deinen Browser:'
