@@ -1,0 +1,4 @@
+mail:
+    greeting: "Hallo"
+    reminder:
+        text: "Freundliche Erinnerung"

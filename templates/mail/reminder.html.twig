@@ -1,0 +1,7 @@
+<!DOCTYPE html>
+<html lang="">
+<body>
+<p>{{ 'mail.greeting'|trans({'%name%': user.firstName ?? user.username}) }}</p>
+<p>{{ 'mail.reminder.text'|trans({'%event%': event.eventName}) }}</p>
+</body>
+</html>
