@@ -226,7 +226,7 @@ github-mirror:
 
             git -c http.extraHeader="AUTHORIZATION: basic $AUTH" \
                 push "https://github.com/x202d/vacationapp-backend.git" \
-                "HEAD:$CI_COMMIT_BRANCH"
+                "HEAD:refs/heads/$CI_COMMIT_BRANCH"
 
     rules:
         -   if: '$CI_PIPELINE_SOURCE == "push" && ($CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main")'
