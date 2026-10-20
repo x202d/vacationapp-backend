@@ -19,7 +19,7 @@ final readonly class IcsCalendarBuilder
         #[Autowire('%env(APP_FRONTEND_URL)%')]
         private string $frontendUrl,
         #[Autowire('%env(APP_CALENDAR_NAME)%')]
-        private string $calendarName,
+        private ?string $calendarName = null,
     ) {
     }
 
@@ -30,13 +30,17 @@ final readonly class IcsCalendarBuilder
      */
     public function build(iterable $events): string
     {
+        $name = trim($this->calendarName ?? '');
+
+        $name = '' !== $name ? $name : self::CALENDAR_NAME_DEFAULT;
+
         $lines = [
             'BEGIN:VCALENDAR',
             'VERSION:2.0',
             'PRODID:-//Vacation//Events//EN',
             'CALSCALE:GREGORIAN',
             'METHOD:PUBLISH',
-            'X-WR-CALNAME:'.$this->escape($this->calendarName ?? self::CALENDAR_NAME_DEFAULT),
+            'X-WR-CALNAME:'.$this->escape($name),
             // Hinweis für Clients, die ihn beachten (Google ignoriert ihn)
             'REFRESH-INTERVAL;VALUE=DURATION:PT1H',
             'X-PUBLISHED-TTL:PT1H',
