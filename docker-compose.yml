@@ -2,13 +2,12 @@ services:
     # 1. Datenbank (MySQL 8.4)
     db:
         image: mysql:8.4
-        container_name: vacation-db
         restart: unless-stopped
         environment:
-            MYSQL_ROOT_PASSWORD: s45hcsghhgG(HSFDggsdcfGS5s#zczt4sX4wXTSFDasdfasd!sdffsfd
-            MYSQL_DATABASE: vacation_db
-            MYSQL_USER: vacation_user
-            MYSQL_PASSWORD: cefsddfa4fgKLEFefklR
+            MYSQL_ROOT_PASSWORD:
+            MYSQL_DATABASE:
+            MYSQL_USER:
+            MYSQL_PASSWORD:
         volumes:
             - ./data/db:/var/lib/mysql
         healthcheck:
@@ -20,17 +19,19 @@ services:
     # 2. Symfony API-Backend (Beinhaltet PHP-FPM + Nginx)
     backend:
         image: registry.tuemmler.me/vacation/backend:latest
-        container_name: vacation-backend
         restart: unless-stopped
-        command: /bin/bash -c "sleep infinity"
-        #volumes:
-        #   - ./data/backend:/var/www/html/var
         ports:
             - "8080:80"
         environment:
-            - APP_ENV=prod
-            - APP_SECRET=djh3k45b4h32gAFJUHAGDFGf345hg34kqxrkb37x45trbqi76asdrsDFGr9x364rx8q3v84tyr34tx837r7by25qq23xyr
-            - DATABASE_URL=mysql://vacation_user:cefsddfa4fgKLEFefklR@db:3306/vacation_db?serverVersion=8.4&charset=utf8mb4
+            - APP_ENV=
+            - APP_SECRET=
+            - DATABASE_URL=mysql://USER:PASSWORD@HOSTNAME:3306/DATABASENAME?serverVersion=8.4&charset=utf8mb4
+            - MAILER_DSN=smtp://localhost:1025
+            - MAILER_FROM_ADDRESS=noreply@example.com
+            - MAILER_FROM_NAME="Vacation"
+            - APP_FRONTEND_URL=
+            - CALENDAR_FEED_TOKEN=
+            - APP_CALENDAR_NAME=
         depends_on:
             db:
                 condition: service_healthy
@@ -38,7 +39,9 @@ services:
     # 3. Vite / React Frontend
     frontend:
         image: registry.tuemmler.me/vacation/frontend:latest
-        container_name: vacation-frontend
         restart: unless-stopped
         ports:
             - "80:80"
+        environment:
+            - API_URL=
+            - IOBROKER_URL=
