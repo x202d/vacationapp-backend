@@ -225,7 +225,7 @@ github-mirror:
             AUTH=$(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 | tr -d '\n')
 
             git -c http.extraHeader="AUTHORIZATION: basic $AUTH" \
-                push "https://github.com/x202d/backend.git" \
+                push "https://github.com/x202d/vacationapp-backend.git" \
                 "HEAD:$CI_COMMIT_BRANCH"
 
     rules:
