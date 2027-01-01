@@ -10,19 +10,19 @@ default:
 variables:
     COMPOSER_CACHE_DIR: "$CI_PROJECT_DIR/.composer-cache"
 
-cache:
-    key:
-        files:
-            - composer.lock
-    paths:
-        - .composer-cache/
-
 # ---------------------------------------------------------
 # Basis für alle PHP-Jobs
 # ---------------------------------------------------------
 
 .php:
     image: registry.tuemmler.me/konstantin/gitlab-php-ci-image:php8.5
+
+    cache:
+        key:
+            files:
+                - composer.lock
+        paths:
+            - .composer-cache/
 
     before_script:
         - php --version
@@ -37,38 +37,31 @@ cache:
 # Validate
 # ---------------------------------------------------------
 
-composer:
+# Ein gemeinsamer Job, weil Container-Start und composer install länger dauern als die Prüfungen.
+# Alle Prüfungen laufen durch, auch wenn eine fehlschlägt.
+quality:
     stage: validate
     extends: .php
 
     script:
-        - composer validate --strict
-        - composer check-platform-reqs
+        - |
+            failed=""
+            check() {
+                echo ""
+                echo "=== composer $*"
+                composer "$@" || failed="$failed\n  composer $*"
+            }
 
-# ---------------------------------------------------------
-# Code Quality
-# ---------------------------------------------------------
+            check validate --strict
+            check check-platform-reqs
+            check lint:php
+            check cs-check
+            check phpstan
 
-php-lint:
-    stage: validate
-    extends: .php
-
-    script:
-        - composer lint:php
-
-cs-check:
-    stage: validate
-    extends: .php
-
-    script:
-        - composer cs-check
-
-phpstan:
-    stage: validate
-    extends: .php
-
-    script:
-        - composer phpstan
+            if [ -n "$failed" ]; then
+                printf "\nFehlgeschlagen:$failed\n"
+                exit 1
+            fi
 
 # ---------------------------------------------------------
 # PHPUnit
@@ -77,6 +70,12 @@ phpstan:
 phpunit:
     stage: test
     extends: .php
+
+    # Startet sofort, ohne auf die Stage validate zu warten
+    needs: []
+
+    cache:
+        policy: pull
 
     services:
         -   name: mysql:8.4
@@ -131,13 +130,7 @@ docker-build:
         DOCKER_TLS_CERTDIR: ""
 
     needs:
-        -   job: composer
-            artifacts: false
-        -   job: php-lint
-            artifacts: false
-        -   job: cs-check
-            artifacts: false
-        -   job: phpstan
+        -   job: quality
             artifacts: false
         -   job: phpunit
             artifacts: false
@@ -169,7 +162,10 @@ docker-build:
             echo "Branch: $CI_COMMIT_REF_NAME"
             echo "Image: $IMAGE_NAME"
 
+            # Unveränderte Layer aus dem letzten Image übernehmen
             docker build \
+                --cache-from "$CI_REGISTRY_IMAGE:latest" \
+                --build-arg BUILDKIT_INLINE_CACHE=1 \
                 --build-arg APP_VERSION="$APP_VERSION" \
                 --build-arg APP_COMMIT="$CI_COMMIT_SHORT_SHA" \
                 --build-arg APP_BRANCH="$CI_COMMIT_REF_NAME" \
