@@ -32,6 +32,8 @@ services:
             - APP_FRONTEND_URL=
             - CALENDAR_FEED_TOKEN=
             - APP_CALENDAR_NAME=
+            - METRICS_API_URL=
+            - METRICS_API_TOKEN=
         depends_on:
             db:
                 condition: service_healthy
