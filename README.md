@@ -59,7 +59,7 @@ See `docker-compose.yml` for service configuration (backend, database).
 - **PDF** — Generate printable checklists for events
 - **Users** — User management with API-token authentication
 - **Settings** — Configurable application settings
-- **Smarthome** — Read-only overview of temperatures and smart plugs (`GET /api/smarthome/overview`)
+- **Smarthome** — Read-only overview of temperatures and smart plugs and their history
 
 ### Smarthome
 
@@ -72,7 +72,10 @@ Set these variables in `.env.local` or in the environment of the container:
 | `METRICS_API_TOKEN` | `API_TOKEN` of SmarthomeMetrics. Never expose it to the frontend.  |
 
 Supported metrics: `temperature`, `setpoint_temperature`, `power`, `voltage`, `current`.
-The endpoint returns 503 if a variable is missing and 502 if the metrics API fails.
+`GET /api/smarthome/history?endpoint=<endpointId>&range=24h|7d|30d` returns average, minimum and maximum per interval
+(5 minutes, 1 hour or 6 hours). It needs a SmarthomeMetrics version with `/api/measurements/series`.
+
+Both endpoints return 503 if a variable is missing and 502 if the metrics API fails.
 
 ## Development
 

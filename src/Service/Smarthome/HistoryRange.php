@@ -1,0 +1,31 @@
+<?php
+
+namespace App\Service\Smarthome;
+
+enum HistoryRange: string
+{
+    case Day = '24h';
+
+    case Week = '7d';
+
+    case Month = '30d';
+
+    public function seconds(): int
+    {
+        return match ($this) {
+            self::Day => 86400,
+            self::Week => 7 * 86400,
+            self::Month => 30 * 86400,
+        };
+    }
+
+    /** Länge eines Zeitintervalls in Sekunden, ergibt 120 bis 288 Punkte je Verlauf. */
+    public function interval(): int
+    {
+        return match ($this) {
+            self::Day => 300,
+            self::Week => 3600,
+            self::Month => 6 * 3600,
+        };
+    }
+}

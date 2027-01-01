@@ -5,11 +5,13 @@ namespace App\Tests\Controller\Smarthome;
 use Psr\Log\NullLogger;
 use PHPUnit\Framework\TestCase;
 use App\Service\Smarthome\MetricsClient;
+use Symfony\Component\HttpFoundation\Request;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpClient\MockHttpClient;
 use App\Controller\Smarthome\SmarthomeController;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use App\Service\Smarthome\SmarthomeHistoryProvider;
 use App\Service\Smarthome\SmarthomeOverviewBuilder;
 use Symfony\Component\DependencyInjection\Container;
 use Symfony\Component\HttpClient\Response\MockResponse;
@@ -81,11 +83,61 @@ final class SmarthomeControllerTest extends TestCase
         yield ['https://metrics.test', ''];
     }
 
+    /** @param array<string, mixed> $query */
+    #[DataProvider('historyRequests')]
+    public function testHistoryStatus(array $query, int $status): void
+    {
+        $endpoint = ['name' => 'x', 'device' => null, 'unit' => null, 'lastError' => null, 'enabled' => true];
+        $http = new MockHttpClient(static fn (string $method, string $url): MockResponse => match (parse_url($url, PHP_URL_PATH)) {
+            '/api/endpoints' => new MockResponse((string) json_encode(['data' => [
+                ['id' => 1, 'metric' => 'power'] + $endpoint,
+                ['id' => 2, 'metric' => 'presence'] + $endpoint,
+                ['id' => 3, 'metric' => 'power', 'enabled' => false] + $endpoint,
+                ['id' => 4, 'metric' => 'temperature'] + $endpoint,
+            ]])),
+            '/api/measurements/series' => str_contains($url, 'endpoint=4')
+                ? new MockResponse('', ['http_code' => 404])
+                : new MockResponse('{"data":[]}'),
+            default => new MockResponse('{"data":[]}'),
+        });
+        $client = new MetricsClient($http, new ArrayAdapter(), 'https://metrics.test', 'secret');
+
+        $response = $this->controller()->history(
+            new Request($query),
+            $client,
+            new SmarthomeOverviewBuilder(),
+            new SmarthomeHistoryProvider($client),
+            new NullLogger(),
+        );
+
+        self::assertSame($status, $response->getStatusCode());
+    }
+
+    /** @return iterable<string, array{array<string, mixed>, int}> */
+    public static function historyRequests(): iterable
+    {
+        yield 'Standardzeitraum' => [['endpoint' => '1'], 200];
+        yield '30 Tage' => [['endpoint' => '1', 'range' => '30d'], 200];
+        yield 'nicht unterstützte Metrik' => [['endpoint' => '2'], 404];
+        yield 'deaktiviert' => [['endpoint' => '3'], 404];
+        yield 'unbekannt' => [['endpoint' => '99'], 404];
+        yield 'Metrics-API ohne Verlauf' => [['endpoint' => '4'], 502];
+        yield 'ohne Endpunkt' => [[], 400];
+        yield 'ungültiger Endpunkt' => [['endpoint' => '1 OR 1'], 400];
+        yield 'ungültiger Zeitraum' => [['endpoint' => '1', 'range' => '1y'], 400];
+        yield 'Zeitraum als Liste' => [['endpoint' => '1', 'range' => ['24h']], 400];
+    }
+
     private function overview(MetricsClient $client): JsonResponse
+    {
+        return $this->controller()->overview($client, new SmarthomeOverviewBuilder(), new NullLogger());
+    }
+
+    private function controller(): SmarthomeController
     {
         $controller = new SmarthomeController();
         $controller->setContainer(new Container());
 
-        return $controller->overview($client, new SmarthomeOverviewBuilder(), new NullLogger());
+        return $controller;
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Service\Smarthome;
 
+use DateTimeImmutable;
 use SensitiveParameter;
 use Symfony\Contracts\Cache\ItemInterface;
 use Symfony\Contracts\Cache\CacheInterface;
@@ -15,7 +16,9 @@ use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
  */
 final readonly class MetricsClient
 {
-    private const int CACHE_SECONDS = 30;
+    private const int CURRENT_CACHE_SECONDS = 30;
+
+    private const int SERIES_CACHE_SECONDS = 300;
 
     public function __construct(
         private HttpClientInterface $httpClient,
@@ -38,24 +41,58 @@ final readonly class MetricsClient
      */
     public function fetchCurrent(): array
     {
+        /** @var array{endpoints: list<array<string, mixed>>, latest: list<array<string, mixed>>} $current */
+        $current = $this->fetch('smarthome_metrics_current', self::CURRENT_CACHE_SECONDS, [
+            'endpoints' => ['/api/endpoints', []],
+            'latest' => ['/api/measurements/latest', []],
+        ]);
+
+        return $current;
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     *
+     * @throws MetricsException
+     */
+    public function fetchSeries(int $endpointId, DateTimeImmutable $from, DateTimeImmutable $to, int $interval): array
+    {
+        $key = sprintf('smarthome_metrics_series_%d_%d_%d_%d', $endpointId, $from->getTimestamp(), $to->getTimestamp(), $interval);
+
+        return $this->fetch($key, self::SERIES_CACHE_SECONDS, [
+            'series' => ['/api/measurements/series', [
+                'endpoint' => $endpointId,
+                'from' => $from->format(DATE_ATOM),
+                'to' => $to->format(DATE_ATOM),
+                'interval' => $interval,
+            ]],
+        ])['series'];
+    }
+
+    /**
+     * @param array<string, array{string, array<string, int|string>}> $requests Name => Pfad und Parameter
+     *
+     * @return array<string, list<array<string, mixed>>>
+     *
+     * @throws MetricsException
+     */
+    private function fetch(string $cacheKey, int $cacheSeconds, array $requests): array
+    {
         if (null === $this->apiUrl || '' === $this->apiUrl || null === $this->apiToken || '' === $this->apiToken) {
             throw MetricsException::notConfigured();
         }
 
-        return $this->cache->get('smarthome_metrics_current', function (ItemInterface $item): array {
-            $item->expiresAfter(self::CACHE_SECONDS);
-
+        return $this->cache->get($cacheKey, function (ItemInterface $item) use ($cacheSeconds, $requests): array {
+            $item->expiresAfter($cacheSeconds);
             $responses = [];
 
             try {
-                // Beide Anfragen starten, bevor die erste Antwort gelesen wird, damit sie parallel laufen.
-                $responses['endpoints'] = $this->request('/api/endpoints');
-                $responses['latest'] = $this->request('/api/measurements/latest');
+                // Alle Anfragen starten, bevor die erste Antwort gelesen wird, damit sie parallel laufen.
+                foreach ($requests as $name => [$path, $query]) {
+                    $responses[$name] = $this->request($path, $query);
+                }
 
-                return [
-                    'endpoints' => $this->readData($responses['endpoints']),
-                    'latest' => $this->readData($responses['latest']),
-                ];
+                return array_map($this->readData(...), $responses);
             } catch (ExceptionInterface $exception) {
                 throw MetricsException::unavailable($exception->getMessage(), $exception);
             } finally {
@@ -67,10 +104,15 @@ final readonly class MetricsClient
         });
     }
 
-    /** @throws ExceptionInterface */
-    private function request(string $path): ResponseInterface
+    /**
+     * @param array<string, int|string> $query
+     *
+     * @throws ExceptionInterface
+     */
+    private function request(string $path, array $query): ResponseInterface
     {
         return $this->httpClient->request('GET', rtrim((string) $this->apiUrl, '/').$path, [
+            'query' => $query,
             'auth_bearer' => $this->apiToken,
             'headers' => ['Accept' => 'application/json'],
             'timeout' => 5,
