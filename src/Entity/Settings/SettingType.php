@@ -61,6 +61,16 @@ enum SettingType: string
         };
     }
 
+    /** Wandelt den gespeicherten String in den echten PHP-Typ um. Dezimalzahlen bleiben ein String, weil sie leer sein dürfen. */
+    public function cast(string $value): string|int|bool
+    {
+        return match ($this) {
+            self::Int => (int) $value,
+            self::Bool => '1' === $value,
+            default => $value,
+        };
+    }
+
     /**
      * Erlaubt Komma und Punkt, gespeichert wird mit Punkt. Leer bedeutet "nicht gesetzt".
      *
@@ -81,15 +91,5 @@ enum SettingType: string
         }
 
         return $value;
-    }
-
-    /** Wandelt den gespeicherten String in den echten PHP-Typ um. Dezimalzahlen bleiben ein String, weil sie leer sein dürfen. */
-    public function cast(string $value): string|int|bool
-    {
-        return match ($this) {
-            self::Int => (int) $value,
-            self::Bool => '1' === $value,
-            default => $value,
-        };
     }
 }
