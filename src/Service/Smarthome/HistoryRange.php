@@ -4,6 +4,10 @@ namespace App\Service\Smarthome;
 
 enum HistoryRange: string
 {
+    case Hour = '1h';
+
+    case HalfDay = '12h';
+
     case Day = '24h';
 
     case Week = '7d';
@@ -13,17 +17,20 @@ enum HistoryRange: string
     public function seconds(): int
     {
         return match ($this) {
+            self::Hour => 3600,
+            self::HalfDay => 12 * 3600,
             self::Day => 86400,
             self::Week => 7 * 86400,
             self::Month => 30 * 86400,
         };
     }
 
-    /** Länge eines Zeitintervalls in Sekunden, ergibt 120 bis 288 Punkte je Verlauf. */
+    /** Länge eines Zeitintervalls in Sekunden, ergibt 60 bis 288 Punkte je Verlauf. */
     public function interval(): int
     {
         return match ($this) {
-            self::Day => 300,
+            self::Hour => 60,
+            self::HalfDay, self::Day => 300,
             self::Week => 3600,
             self::Month => 6 * 3600,
         };
