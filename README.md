@@ -96,7 +96,7 @@ composer phpunit       # Run tests
 |------------|-----------------------------------|
 | Validate   | Composer, PHP lint, CS fix, PHPStan |
 | Test       | PHPUnit with MySQL service        |
-| Build      | Docker image (tags + `dev` branch) |
+| Build      | Docker image: `dev` branch -> `dev`, git tag -> version and `latest` |
 | Deploy     | SSH-based rolling update          |
 
 ## Disclaimer
