@@ -105,7 +105,7 @@ the tokens are stored encrypted (key derived from `APP_SECRET`) and never reach 
 |----------------------------------|------------------------------------------------------------------|
 | `GET /api/spotify/player`        | Current playback, `connected: false` without a connected account |
 | `GET /api/spotify/devices`       | Devices that can be controlled                                   |
-| `POST /api/spotify/command`      | `play`, `pause`, `next`, `previous`, `volume`, `device`          |
+| `POST /api/spotify/command`      | `play`, `pause`, `next`, `previous`, `seek`, `volume`, `device`        |
 | `POST /api/spotify/authorize`    | URL of the Spotify login                                         |
 | `POST /api/spotify/connection`   | Connects the account with `code` and `state` from the redirect   |
 | `DELETE /api/spotify/connection` | Disconnects the account                                          |

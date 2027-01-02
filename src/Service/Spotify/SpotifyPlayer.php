@@ -110,6 +110,12 @@ final readonly class SpotifyPlayer
         $this->request($user, 'PUT', '/me/player/volume', ['query' => ['volume_percent' => $percent]]);
     }
 
+    /** @throws SpotifyException */
+    public function seek(User $user, int $positionMs): void
+    {
+        $this->request($user, 'PUT', '/me/player/seek', ['query' => ['position_ms' => $positionMs]]);
+    }
+
     /**
      * Ohne "play" behält Spotify den Zustand bei: Laufende Musik läuft weiter, pausierte bleibt pausiert.
      *
@@ -117,7 +123,11 @@ final readonly class SpotifyPlayer
      */
     public function transfer(User $user, string $deviceId): void
     {
-        $this->request($user, 'PUT', '/me/player', ['json' => ['device_ids' => [$deviceId]]]);
+        try {
+            $this->request($user, 'PUT', '/me/player', ['json' => ['device_ids' => [$deviceId]]]);
+        } catch (SpotifyException $exception) {
+            throw SpotifyError::NoActiveDevice === $exception->error ? new SpotifyException(SpotifyError::DeviceNotFound, $exception->getMessage(), previous: $exception) : $exception;
+        }
     }
 
     /**

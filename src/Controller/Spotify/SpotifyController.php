@@ -48,12 +48,13 @@ final class SpotifyController extends AbstractController
         return $this->respond(fn (User $user): array => $this->player->devices($user));
     }
 
-    /** Body: { "action": "play|pause|next|previous" }, { "action": "volume", "volume": 40 } oder { "action": "device", "deviceId": "…" } */
+    /** Body: { "action": "play|pause|next|previous" }, { "action": "volume", "volume": 40 }, { "action": "seek", "positionMs": 60000 } oder { "action": "device", "deviceId": "…" } */
     #[Route('/command', name: 'command', methods: ['POST'])]
     public function command(Request $request): JsonResponse
     {
         $payload = $request->getPayload()->all();
         $volume = filter_var($payload['volume'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => 100]]);
+        $positionMs = filter_var($payload['positionMs'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
         $deviceId = $payload['deviceId'] ?? null;
 
         return $this->respond(fn (User $user) => match ($payload['action'] ?? null) {
@@ -63,6 +64,8 @@ final class SpotifyController extends AbstractController
             'previous' => $this->player->previous($user),
             'volume' => false === $volume
                 ? throw new BadRequestHttpException('Invalid volume.') : $this->player->volume($user, $volume),
+            'seek' => false === $positionMs
+                ? throw new BadRequestHttpException('Invalid position.') : $this->player->seek($user, $positionMs),
             'device' => is_string($deviceId) && '' !== $deviceId
                 ? $this->player->transfer($user, $deviceId)
                 : throw new BadRequestHttpException('Invalid device.'),

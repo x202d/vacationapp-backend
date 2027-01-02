@@ -102,6 +102,7 @@ final class SpotifyPlayerTest extends SpotifyTestCase
         yield [['action' => 'next'], 'POST /next'];
         yield [['action' => 'previous'], 'POST /previous'];
         yield [['action' => 'volume', 'volume' => 0], 'PUT /volume?volume_percent=0'];
+        yield [['action' => 'seek', 'positionMs' => 61000], 'PUT /seek?position_ms=61000'];
         yield [['action' => 'device', 'deviceId' => 'd1'], 'PUT ', '{"device_ids":["d1"]}'];
     }
 
@@ -121,6 +122,7 @@ final class SpotifyPlayerTest extends SpotifyTestCase
         yield [['action' => 'delete']];
         yield [['action' => 'volume', 'volume' => 101]];
         yield [['action' => 'volume']];
+        yield [['action' => 'seek', 'positionMs' => -1]];
         yield [['action' => 'device', 'deviceId' => ['x']]];
     }
 
@@ -143,6 +145,17 @@ final class SpotifyPlayerTest extends SpotifyTestCase
         yield ['', 500, 502, 'unavailable'];
         yield ['play', 404, 409, 'no_active_device'];
         yield ['next', 403, 409, 'command_rejected'];
+    }
+
+    public function testUnreachableDevice(): void
+    {
+        $this->connect();
+        $this->respondWith(['error' => ['status' => 404, 'message' => 'Device not found']], 404);
+
+        $response = $this->command(['action' => 'device', 'deviceId' => 'd1']);
+
+        self::assertSame(409, $response->getStatusCode());
+        self::assertSame('device_not_found', $this->json($response)['code']);
     }
 
     public function testRejectedTokenIsRefreshedOnce(): void
