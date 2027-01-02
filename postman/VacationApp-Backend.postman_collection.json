@@ -382,6 +382,160 @@
             ]
         },
         {
+            "name": "Spotify",
+            "item": [
+                {
+                    "name": "Wiedergabe",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/spotify/player",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "spotify",
+                                "player"
+                            ]
+                        },
+                        "description": "connected ist false, solange kein Spotify-Konto verbunden ist."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Geräte",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/spotify/devices",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "spotify",
+                                "devices"
+                            ]
+                        },
+                        "description": ""
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Lautstärke",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status 204', () => pm.response.to.have.status(204));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/spotify/command",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "spotify",
+                                "command"
+                            ]
+                        },
+                        "description": "action: play, pause, next, previous, volume (mit volume) oder device (mit deviceId)",
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"action\": \"volume\",\n  \"volume\": 30\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Anmeldung starten",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/spotify/authorize",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "spotify",
+                                "authorize"
+                            ]
+                        },
+                        "description": "Liefert die Adresse der Spotify-Anmeldung."
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
             "name": "Einstellungen",
             "description": "",
             "item": [

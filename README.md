@@ -59,6 +59,7 @@ See `docker-compose.yml` for service configuration (backend, database).
 - **PDF** — Generate printable checklists for events
 - **Users** — User management with API-token authentication
 - **Settings** — Configurable application settings
+- **Spotify** — Shows and controls the playback of the user's own Spotify account
 - **Smarthome** — Read-only overview of temperatures and smart plugs and their history
 
 ### Smarthome
@@ -81,6 +82,37 @@ measured power, times without readings do not count. Days start at midnight in `
 setting `electricity_price` (cents), the frontend calculates the cost.
 
 All three endpoints return 503 if a variable is missing and 502 if the metrics API fails.
+
+### Spotify
+
+Each user connects their own Spotify account and controls only that one. The backend talks to the Spotify Web API directly,
+the tokens are stored encrypted (key derived from `APP_SECRET`) and never reach the browser.
+
+1. Create an app in the [Spotify dashboard](https://developer.spotify.com/dashboard) (API: Web API). The owner of the app
+   needs Spotify Premium.
+2. Add the redirect URI `<APP_FRONTEND_URL>/spotify/callback`. Spotify requires HTTPS, except for `127.0.0.1`. For local
+   development use `http://127.0.0.1:5173/spotify/callback`, `localhost` is not allowed.
+3. Add up to five other Spotify accounts under "User Management" if other users should use it too.
+4. Set the variables:
+
+| Variable                | Description                                       |
+|-------------------------|---------------------------------------------------|
+| `SPOTIFY_CLIENT_ID`     | Client ID of the app                              |
+| `SPOTIFY_CLIENT_SECRET` | Client secret. Never expose it to the frontend.   |
+| `APP_FRONTEND_URL`      | Used for the redirect URI, must match exactly     |
+
+| Endpoint                         | Purpose                                                          |
+|----------------------------------|------------------------------------------------------------------|
+| `GET /api/spotify/player`        | Current playback, `connected: false` without a connected account |
+| `GET /api/spotify/devices`       | Devices that can be controlled                                   |
+| `POST /api/spotify/command`      | `play`, `pause`, `next`, `previous`, `volume`, `device`          |
+| `POST /api/spotify/authorize`    | URL of the Spotify login                                         |
+| `POST /api/spotify/connection`   | Connects the account with `code` and `state` from the redirect   |
+| `DELETE /api/spotify/connection` | Disconnects the account                                          |
+
+Errors contain a `code`, see `SpotifyError`. Spotify limits the number of requests per developer account. After a 429 the
+backend sends no more requests until the time in `Retry-After` has passed. The login expires after 180 days, then the user
+has to connect again.
 
 ## Development
 
