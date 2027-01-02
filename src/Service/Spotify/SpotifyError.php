@@ -20,6 +20,9 @@ enum SpotifyError: string
 
     case NoActiveDevice = 'no_active_device';
 
+    /** Das gewählte Gerät ist ausgeschaltet oder nicht mehr mit Spotify verbunden. */
+    case DeviceNotFound = 'device_not_found';
+
     case RateLimited = 'rate_limited';
 
     case Unavailable = 'unavailable';
@@ -31,7 +34,7 @@ enum SpotifyError: string
             self::NotConfigured => 503,
             self::AuthorizationFailed => 400,
             self::Forbidden => 403,
-            self::NotConnected, self::CommandRejected, self::NoActiveDevice => 409,
+            self::NotConnected, self::CommandRejected, self::NoActiveDevice, self::DeviceNotFound => 409,
             self::RateLimited => 429,
             self::Unavailable => 502,
         };

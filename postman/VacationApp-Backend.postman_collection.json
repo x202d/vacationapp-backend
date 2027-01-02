@@ -485,7 +485,7 @@
                                 "command"
                             ]
                         },
-                        "description": "action: play, pause, next, previous, volume (mit volume) oder device (mit deviceId)",
+                        "description": "action: play, pause, next, previous, volume (mit volume), seek (mit positionMs) oder device (mit deviceId)",
                         "body": {
                             "mode": "raw",
                             "raw": "{\n  \"action\": \"volume\",\n  \"volume\": 30\n}",
