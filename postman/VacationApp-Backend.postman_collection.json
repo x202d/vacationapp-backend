@@ -336,7 +336,7 @@
                                 {
                                     "key": "range",
                                     "value": "24h",
-                                    "description": "24h, 7d oder 30d"
+                                    "description": "1h, 12h, 24h, 7d oder 30d"
                                 }
                             ]
                         },

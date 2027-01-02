@@ -37,6 +37,17 @@ final class SmarthomeHistoryProviderTest extends TestCase
         ]], $queries);
     }
 
+    public function testHourUsesMinutesAndEndsWithLastCompleteMinute(): void
+    {
+        $queries = [];
+        $points = $this->provider($queries, [])
+            ->history(7, HistoryRange::Hour, new DateTimeImmutable('2027-01-01T12:03:20Z'));
+
+        self::assertSame('2027-01-01T11:03:00+00:00', $points[0]['time']);
+        self::assertSame('2027-01-01T12:02:00+00:00', $points[59]['time']);
+        self::assertSame('60', $queries[0]['interval']);
+    }
+
     #[DataProvider('ranges')]
     public function testPointsPerRange(string $range, int $expected): void
     {
@@ -50,6 +61,8 @@ final class SmarthomeHistoryProviderTest extends TestCase
     /** @return iterable<array{string, int}> */
     public static function ranges(): iterable
     {
+        yield ['1h', 60];
+        yield ['12h', 144];
         yield ['24h', 288];
         yield ['7d', 168];
         yield ['30d', 120];

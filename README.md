@@ -72,8 +72,8 @@ Set these variables in `.env.local` or in the environment of the container:
 | `METRICS_API_TOKEN` | `API_TOKEN` of SmarthomeMetrics. Never expose it to the frontend.  |
 
 Supported metrics: `temperature`, `setpoint_temperature`, `power`, `voltage`, `current`.
-`GET /api/smarthome/history?endpoint=<endpointId>&range=24h|7d|30d` returns average, minimum and maximum per interval
-(5 minutes, 1 hour or 6 hours). It needs a SmarthomeMetrics version with `/api/measurements/series`.
+`GET /api/smarthome/history?endpoint=<endpointId>&range=1h|12h|24h|7d|30d` returns average, minimum and maximum per interval
+(1 minute to 6 hours, depending on the range). It needs a SmarthomeMetrics version with `/api/measurements/series`.
 
 Both endpoints return 503 if a variable is missing and 502 if the metrics API fails.
 

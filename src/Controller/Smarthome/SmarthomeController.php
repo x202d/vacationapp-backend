@@ -35,7 +35,7 @@ final class SmarthomeController extends AbstractController
         return $this->json($builder->build($current['endpoints'], $current['latest'], new DateTimeImmutable()));
     }
 
-    /** Parameter: endpoint (endpointId aus der Übersicht) und range (24h, 7d oder 30d) */
+    /** Parameter: endpoint (endpointId aus der Übersicht) und range (1h, 12h, 24h, 7d oder 30d) */
     #[Route('/history', name: 'history', methods: ['GET'])]
     public function history(
         Request $request,

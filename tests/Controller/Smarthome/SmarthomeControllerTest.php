@@ -117,6 +117,8 @@ final class SmarthomeControllerTest extends TestCase
     public static function historyRequests(): iterable
     {
         yield 'Standardzeitraum' => [['endpoint' => '1'], 200];
+        yield '1 Stunde' => [['endpoint' => '1', 'range' => '1h'], 200];
+        yield '12 Stunden' => [['endpoint' => '1', 'range' => '12h'], 200];
         yield '30 Tage' => [['endpoint' => '1', 'range' => '30d'], 200];
         yield 'nicht unterstützte Metrik' => [['endpoint' => '2'], 404];
         yield 'deaktiviert' => [['endpoint' => '3'], 404];
