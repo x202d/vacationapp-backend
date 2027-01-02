@@ -21,8 +21,7 @@ final readonly class SmarthomeHistoryProvider
     public function history(int $endpointId, HistoryRange $range, DateTimeImmutable $now): array
     {
         $interval = $range->interval();
-        // Das laufende Intervall ist unvollständig und fehlt deshalb. So bleibt auch der Cache-Schlüssel stabil.
-        $end = intdiv($now->getTimestamp(), $interval) * $interval;
+        $end = $range->end($now)->getTimestamp();
         $start = $end - $range->seconds();
 
         $rows = [];

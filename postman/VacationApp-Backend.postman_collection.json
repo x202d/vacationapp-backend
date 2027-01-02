@@ -343,6 +343,41 @@
                         "description": "404, wenn der Endpunkt nicht in der Übersicht vorkommt."
                     },
                     "response": []
+                },
+                {
+                    "name": "Verbrauch",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/smarthome/energy",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "smarthome",
+                                "energy"
+                            ]
+                        },
+                        "description": "Verbrauch je Steckdose heute und im laufenden Monat in kWh."
+                    },
+                    "response": []
                 }
             ]
         },

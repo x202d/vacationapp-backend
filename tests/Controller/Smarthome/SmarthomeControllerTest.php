@@ -11,6 +11,7 @@ use Symfony\Component\HttpClient\MockHttpClient;
 use App\Controller\Smarthome\SmarthomeController;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use App\Service\Smarthome\SmarthomeEnergyProvider;
 use App\Service\Smarthome\SmarthomeHistoryProvider;
 use App\Service\Smarthome\SmarthomeOverviewBuilder;
 use Symfony\Component\DependencyInjection\Container;
@@ -107,10 +108,36 @@ final class SmarthomeControllerTest extends TestCase
             $client,
             new SmarthomeOverviewBuilder(),
             new SmarthomeHistoryProvider($client),
+            new SmarthomeEnergyProvider($client),
             new NullLogger(),
         );
 
         self::assertSame($status, $response->getStatusCode());
+    }
+
+    public function testEnergyOnlyForEnabledPowerEndpoints(): void
+    {
+        $http = new MockHttpClient(static fn (string $method, string $url): MockResponse => new MockResponse((string) json_encode([
+            'data' => str_ends_with($url, '/endpoints') ? [
+                ['id' => 1, 'metric' => 'power', 'unit' => 'W', 'enabled' => true],
+                ['id' => 2, 'metric' => 'voltage', 'unit' => 'V', 'enabled' => true],
+                ['id' => 3, 'metric' => 'power', 'unit' => 'W', 'enabled' => false],
+            ] : [],
+        ])));
+        $client = new MetricsClient($http, new ArrayAdapter(), 'https://metrics.test', 'secret');
+
+        $response = $this->controller()->energy($client, new SmarthomeOverviewBuilder(), new SmarthomeEnergyProvider($client), new NullLogger());
+
+        self::assertSame('{"plugs":[{"endpointId":1,"today":null,"month":null}]}', $response->getContent());
+    }
+
+    public function testEnergyFailureBecomesBadGateway(): void
+    {
+        $client = new MetricsClient(new MockHttpClient(new MockResponse('', ['http_code' => 500])), new ArrayAdapter(), 'https://metrics.test', 'secret');
+
+        $response = $this->controller()->energy($client, new SmarthomeOverviewBuilder(), new SmarthomeEnergyProvider($client), new NullLogger());
+
+        self::assertSame(502, $response->getStatusCode());
     }
 
     /** @return iterable<string, array{array<string, mixed>, int}> */

@@ -49,12 +49,27 @@ final class SmarthomeOverviewBuilder
      * Nur Endpunkte, die auch die Übersicht zeigt, dürfen abgefragt werden.
      *
      * @param list<array<string, mixed>> $endpoints
+     *
+     * @return array<string, mixed>|null
      */
-    public function isVisible(array $endpoints, int $endpointId): bool
+    public function findVisible(array $endpoints, int $endpointId): ?array
     {
-        return array_any($endpoints, static fn (array $e): bool => $e['id'] === $endpointId
+        return array_find($endpoints, static fn (array $e): bool => $e['id'] === $endpointId
             && true === $e['enabled']
             && isset((self::TEMPERATURE_FIELDS + self::PLUG_FIELDS)[$e['metric']]));
+    }
+
+    /**
+     * @param list<array<string, mixed>> $endpoints
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function powerEndpoints(array $endpoints): array
+    {
+        return array_values(array_filter(
+            $endpoints,
+            static fn (array $e): bool => true === $e['enabled'] && 'power' === $e['metric'],
+        ));
     }
 
     /**

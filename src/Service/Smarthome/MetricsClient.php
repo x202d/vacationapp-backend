@@ -60,19 +60,46 @@ final readonly class MetricsClient
         $key = sprintf('smarthome_metrics_series_%d_%d_%d_%d', $endpointId, $from->getTimestamp(), $to->getTimestamp(), $interval);
 
         return $this->fetch($key, self::SERIES_CACHE_SECONDS, [
-            'series' => ['/api/measurements/series', [
-                'endpoint' => $endpointId,
-                'from' => $from->format(DATE_ATOM),
-                'to' => $to->format(DATE_ATOM),
-                'interval' => $interval,
-            ]],
+            'series' => $this->seriesRequest($endpointId, $from, $to, $interval),
         ])['series'];
     }
 
     /**
-     * @param array<string, array{string, array<string, int|string>}> $requests Name => Pfad und Parameter
+     * @param list<int> $endpointIds
      *
-     * @return array<string, list<array<string, mixed>>>
+     * @return array<int, list<array<string, mixed>>> Endpunkt-ID => Messwerte
+     *
+     * @throws MetricsException
+     */
+    public function fetchSeriesOfMany(array $endpointIds, DateTimeImmutable $from, DateTimeImmutable $to, int $interval): array
+    {
+        $key = sprintf('smarthome_metrics_many_%s_%d_%d_%d', implode('-', $endpointIds), $from->getTimestamp(), $to->getTimestamp(), $interval);
+        $requests = [];
+
+        foreach ($endpointIds as $endpointId) {
+            $requests[$endpointId] = $this->seriesRequest($endpointId, $from, $to, $interval);
+        }
+
+        return $this->fetch($key, self::SERIES_CACHE_SECONDS, $requests);
+    }
+
+    /** @return array{string, array<string, int|string>} */
+    private function seriesRequest(int $endpointId, DateTimeImmutable $from, DateTimeImmutable $to, int $interval): array
+    {
+        return ['/api/measurements/series', [
+            'endpoint' => $endpointId,
+            'from' => $from->format(DATE_ATOM),
+            'to' => $to->format(DATE_ATOM),
+            'interval' => $interval,
+        ]];
+    }
+
+    /**
+     * @template TName of array-key
+     *
+     * @param array<TName, array{string, array<string, int|string>}> $requests Name => Pfad und Parameter
+     *
+     * @return array<TName, list<array<string, mixed>>>
      *
      * @throws MetricsException
      */
