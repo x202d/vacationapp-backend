@@ -73,9 +73,14 @@ Set these variables in `.env.local` or in the environment of the container:
 
 Supported metrics: `temperature`, `setpoint_temperature`, `power`, `voltage`, `current`.
 `GET /api/smarthome/history?endpoint=<endpointId>&range=1h|12h|24h|7d|30d` returns average, minimum and maximum per interval
-(1 minute to 6 hours, depending on the range). It needs a SmarthomeMetrics version with `/api/measurements/series`.
+(1 minute to 6 hours, depending on the range). For `power` it also returns the energy of the range in kWh and the share of
+the range that has readings (`coverage`). It needs a SmarthomeMetrics version with `/api/measurements/series`.
 
-Both endpoints return 503 if a variable is missing and 502 if the metrics API fails.
+`GET /api/smarthome/energy` returns the energy of each plug for today and the current month in kWh. It is calculated from the
+measured power, times without readings do not count. Days start at midnight in `Europe/Berlin`. The price per kWh is the user
+setting `electricity_price` (cents), the frontend calculates the cost.
+
+All three endpoints return 503 if a variable is missing and 502 if the metrics API fails.
 
 ## Development
 

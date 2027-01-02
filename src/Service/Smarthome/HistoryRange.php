@@ -2,6 +2,8 @@
 
 namespace App\Service\Smarthome;
 
+use DateTimeImmutable;
+
 enum HistoryRange: string
 {
     case Hour = '1h';
@@ -34,5 +36,11 @@ enum HistoryRange: string
             self::Week => 3600,
             self::Month => 6 * 3600,
         };
+    }
+
+    /** Das laufende Intervall ist unvollständig und fehlt deshalb. So bleibt auch der Cache-Schlüssel stabil. */
+    public function end(DateTimeImmutable $now): DateTimeImmutable
+    {
+        return new DateTimeImmutable('@'.intdiv($now->getTimestamp(), $this->interval()) * $this->interval());
     }
 }

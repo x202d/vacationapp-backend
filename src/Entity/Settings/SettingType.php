@@ -17,6 +17,7 @@ enum SettingType: string
     case String = 'string';
     case Text = 'text';
     case Int = 'int';
+    case Decimal = 'decimal';
     case Bool = 'bool';
     case Select = 'select';
 
@@ -52,13 +53,15 @@ enum SettingType: string
             ]))
                 ? throw new InvalidArgumentException('Invalid integer.') : (string) $int,
 
+            self::Decimal => $this->normalizeDecimal($value, $options),
+
             self::Select => in_array($value, $options['choices'] ?? [], true)
                 ? $value
                 : throw new InvalidArgumentException('Value is not an allowed choice.'),
         };
     }
 
-    /** Wandelt den gespeicherten String in den echten PHP-Typ um. */
+    /** Wandelt den gespeicherten String in den echten PHP-Typ um. Dezimalzahlen bleiben ein String, weil sie leer sein dürfen. */
     public function cast(string $value): string|int|bool
     {
         return match ($this) {
@@ -66,5 +69,27 @@ enum SettingType: string
             self::Bool => '1' === $value,
             default => $value,
         };
+    }
+
+    /**
+     * Erlaubt Komma und Punkt, gespeichert wird mit Punkt. Leer bedeutet "nicht gesetzt".
+     *
+     * @param array<string, mixed> $options
+     */
+    private function normalizeDecimal(string $value, array $options): string
+    {
+        if ('' === $value) {
+            return '';
+        }
+
+        $value = str_replace(',', '.', $value);
+
+        if (1 !== preg_match('/^-?\d{1,9}(\.\d{1,6})?$/D', $value)
+            || (float) $value < ($options['min'] ?? -INF)
+            || (float) $value > ($options['max'] ?? INF)) {
+            throw new InvalidArgumentException('Invalid decimal.');
+        }
+
+        return $value;
     }
 }
